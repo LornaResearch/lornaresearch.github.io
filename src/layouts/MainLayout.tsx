@@ -29,6 +29,8 @@ export function MainLayout() {
         </Suspense>
       </main>
       <Footer />
+      {/* Print-sheet frame around the viewport, desktop only. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-[70] hidden border-[5px] border-signal md:block" />
     </>
   );
 }
