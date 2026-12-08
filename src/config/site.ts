@@ -8,8 +8,8 @@ export const site = {
   author: "0xbbuddha",
   contact: {
     email: "0xdeadbeef@0xbbuddha.fr",
-    pgpKeyUrl: "", // URL to a public PGP key for encrypted disclosure
-    pgpFingerprint: "",
+    pgpKeyUrl: "/pgp.asc", // public key, served from public/pgp.asc
+    pgpFingerprint: "3D65 9B69 9DC6 6923 91FC  9EB5 3665 D85D 5DFA 9B1C",
   },
   social: [] as { label: string; href: string }[], // e.g. [{ label: "GitHub", href: "https://github.com/..." }]
 };
