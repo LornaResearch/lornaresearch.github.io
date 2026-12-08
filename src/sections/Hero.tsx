@@ -37,7 +37,7 @@ export function Hero() {
 
           <h1
             id="hero-title"
-            className="display relative z-10 -mt-[1.55em] text-[clamp(3.6rem,10.5vw,11.5rem)] leading-[0.9] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0"
+            className="display relative z-10 -mt-[1.55em] text-[clamp(min(3.6rem,15.5vw),10.5vw,11.5rem)] leading-[0.9] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0"
           >
             {lines.map((l, i) => (
               <span key={l.text} className="block">

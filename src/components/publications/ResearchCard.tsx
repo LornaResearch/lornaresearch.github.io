@@ -13,7 +13,7 @@ export function ResearchCard({ p }: { p: Publication }) {
   const article = p.related?.map(getPublication).find((r) => r && r.kind !== "research");
 
   return (
-    <article className="grid gap-6 border-t border-ink py-8 md:grid-cols-[11rem_1fr] md:gap-8 md:py-10">
+    <article className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-ink py-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 md:py-10">
       <div className="flex items-end justify-between gap-4 bg-signal p-4 text-ink md:aspect-square md:flex-col md:items-start">
         {a ? (
           <>
@@ -24,7 +24,7 @@ export function ResearchCard({ p }: { p: Publication }) {
         ) : (
           <>
             <span className="meta">{t.research.title}</span>
-            <span className="display text-3xl">{t.categories[p.category]}</span>
+            <span className="display min-w-0 text-3xl break-words">{t.categories[p.category]}</span>
           </>
         )}
       </div>
@@ -45,7 +45,7 @@ export function ResearchCard({ p }: { p: Publication }) {
             {a.title}
           </p>
         )}
-        <p lang={description.lang ?? undefined} className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-slate">
+        <p lang={description.lang ?? undefined} className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-slate [overflow-wrap:anywhere]">
           {description.text}
         </p>
         {a && (

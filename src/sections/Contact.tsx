@@ -18,9 +18,9 @@ export function Contact() {
               </li>
             ))}
           </ul>
-          <div className="border-t border-ink pt-6 lg:col-span-6 lg:col-start-7">
+          <div className="@container border-t border-ink pt-6 lg:col-span-6 lg:col-start-7">
             {email ? (
-              <a href={`mailto:${email}`} className="display link-line text-5xl break-all md:text-7xl">
+              <a href={`mailto:${email}`} className="display link-line text-[min(9cqw,4.5rem)] whitespace-nowrap">
                 {email}
               </a>
             ) : (

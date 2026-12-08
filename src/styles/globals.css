@@ -177,6 +177,13 @@
   font-size: 0.9rem;
   border-collapse: collapse;
 }
+/* On narrow screens a wide table scrolls on its own, like code blocks. */
+@media (max-width: 640px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
 .prose th,
 .prose td {
   text-align: left;
@@ -257,6 +264,8 @@
 
 /* Long bare tokens (URLs, identifiers) wrap on narrow screens instead of widening the page. */
 .prose p,
-.prose li {
+.prose li,
+.prose h2,
+.prose h3 {
   overflow-wrap: anywhere;
 }
