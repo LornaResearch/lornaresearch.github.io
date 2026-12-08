@@ -41,13 +41,13 @@ async function write(path, html) {
 
 await write("/publications/", render({
   path: "/publications/",
-  title: "Publications · LORNA Research",
-  description: "Research articles and technical write-ups from LORNA Research: vulnerability research, reverse engineering and technical analysis.",
+  title: "Publications · Lorna Research",
+  description: "Research articles and technical write-ups from Lorna Research: vulnerability research, reverse engineering and technical analysis.",
 }));
 
 for (const p of publications) {
   const path = `/publications/${p.slug}/`;
-  const title = `${pick(p.title, META_LANG).text} · LORNA Research`;
+  const title = `${pick(p.title, META_LANG).text} · Lorna Research`;
   const meta = `    <meta property="article:published_time" content="${p.date}" />\n    <meta property="article:author" content="${esc(site.author)}" />\n`;
   await write(path, render({ path, title, description: pick(p.description, META_LANG).text, type: "article", extra: meta }));
 }

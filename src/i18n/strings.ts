@@ -3,7 +3,7 @@ import type { Category } from "../data/publications";
 const en = {
   langNames: { en: "English", fr: "French" } as Record<string, string>,
   skip: "Skip to content",
-  home: "LORNA Research, home",
+  home: "Lorna Research, home",
   nav: { cve: "CVE", research: "Research", publications: "Publications", about: "About", contact: "Contact", primary: "Primary", footer: "Footer", menu: "Menu", close: "Close", language: "Language" },
   tagline: "Independent security research",
   hero: {
@@ -17,7 +17,7 @@ const en = {
   research: { title: "Research", count: (n: number) => `${n} ${n === 1 ? "entry" : "entries"}`, summary: "Summary", readArticle: "Read the write-up", keyPoints: "Key points", more: "All publications" },
   about: {
     title: "About",
-    statement: ["LORNA is an independent security research initiative focused on understanding software, uncovering vulnerabilities and exploring the ", "underlying assumptions", " of modern systems."],
+    statement: ["Lorna Research is an independent security research initiative focused on understanding software, uncovering vulnerabilities and exploring the ", "underlying assumptions", " of modern systems."],
     body: "Work is published here as technical write-ups and, where vulnerabilities are involved, after coordinated disclosure with the parties concerned.",
     interestsTitle: "Research interests",
     interests: ["Vulnerability discovery", "Reverse engineering", "Offensive security", "Software security", "Open-source research tooling"],
@@ -76,7 +76,7 @@ const en = {
     values: {} as Record<string, string>,
   },
   notFound: { label: "Not found", title: "Nothing here.", back: "Browse publications" },
-  titles: { home: "LORNA Research · Independent Security Research", publications: "Publications · LORNA Research" },
+  titles: { home: "Lorna Research · Independent Security Research", publications: "Publications · Lorna Research" },
   locale: "en-GB",
 };
 
@@ -85,7 +85,7 @@ export type Strings = typeof en;
 const fr: Strings = {
   langNames: { en: "anglais", fr: "français" },
   skip: "Aller au contenu",
-  home: "LORNA Research, accueil",
+  home: "Lorna Research, accueil",
   nav: { cve: "CVE", research: "Recherche", publications: "Publications", about: "À propos", contact: "Contact", primary: "Principale", footer: "Pied de page", menu: "Menu", close: "Fermer", language: "Langue" },
   tagline: "Recherche indépendante en sécurité",
   hero: {
@@ -99,7 +99,7 @@ const fr: Strings = {
   research: { title: "Recherche", count: (n: number) => `${n} ${n === 1 ? "entrée" : "entrées"}`, summary: "Récapitulatif", readArticle: "Lire l'article", keyPoints: "Points clés", more: "Toutes les publications" },
   about: {
     title: "À propos",
-    statement: ["LORNA est une initiative indépendante de recherche en sécurité : comprendre le logiciel, y trouver des vulnérabilités et questionner les ", "hypothèses implicites", " des systèmes modernes."],
+    statement: ["Lorna Research est une initiative indépendante de recherche en sécurité : comprendre le logiciel, y trouver des vulnérabilités et questionner les ", "hypothèses implicites", " des systèmes modernes."],
     body: "Les travaux sont publiés ici sous forme d'articles techniques et, lorsqu'ils concernent des vulnérabilités, après une divulgation coordonnée avec les parties concernées.",
     interestsTitle: "Centres d'intérêt",
     interests: ["Découverte de vulnérabilités", "Rétro-ingénierie", "Sécurité offensive", "Sécurité logicielle", "Outils de recherche open source"],
@@ -161,7 +161,7 @@ const fr: Strings = {
     values: { Network: "Réseau", Adjacent: "Adjacent", Local: "Local", Physical: "Physique", Low: "Faible", High: "Élevé", None: "Aucun", Present: "Présent", Passive: "Passive", Active: "Active" },
   },
   notFound: { label: "Introuvable", title: "Rien ici.", back: "Voir les publications" },
-  titles: { home: "LORNA Research · Recherche indépendante en sécurité", publications: "Publications · LORNA Research" },
+  titles: { home: "Lorna Research · Recherche indépendante en sécurité", publications: "Publications · Lorna Research" },
   locale: "fr-FR",
 };
 

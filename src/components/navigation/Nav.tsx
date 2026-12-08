@@ -103,7 +103,7 @@ export function Nav() {
                 </motion.li>
               ))}
             </ul>
-            <p className="meta mt-12 text-mist">LORNA Research · {t.tagline}</p>
+            <p className="meta mt-12 text-mist">Lorna Research · {t.tagline}</p>
           </motion.div>
         )}
       </AnimatePresence>

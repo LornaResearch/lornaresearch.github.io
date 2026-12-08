@@ -3,7 +3,7 @@
  * fill in real values and they appear in the Contact section and footer automatically.
  */
 export const site = {
-  name: "LORNA Research",
+  name: "Lorna Research",
   url: "https://lornaresearch.github.io", // public origin, used for absolute links in page metadata
   author: "0xbbuddha",
   contact: {

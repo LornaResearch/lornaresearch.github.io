@@ -84,7 +84,7 @@ export default function PublicationPage() {
 
   const titleText = title?.text;
   useEffect(() => {
-    if (titleText) document.title = `${titleText} · LORNA Research`;
+    if (titleText) document.title = `${titleText} · Lorna Research`;
   }, [titleText]);
 
   const toc = useMemo(() => (body ? extractToc(body) : []), [body]);

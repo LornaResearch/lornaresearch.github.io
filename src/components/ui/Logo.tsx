@@ -8,7 +8,7 @@ export function Logo({ size, className = "" }: { size: number; className?: strin
         sizes={`${size}px`}
         width={size}
         height={size}
-        alt="LORNA Research"
+        alt="Lorna Research"
         className="h-full w-full"
       />
     </span>

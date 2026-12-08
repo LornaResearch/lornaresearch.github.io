@@ -17,7 +17,7 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="px-3 pt-[5.5rem] pb-4 md:px-6 md:pt-24">
       <div className="crop-marks mx-auto max-w-[1560px] p-3 md:p-5">
         <div className="meta flex items-center justify-between gap-4 border-b border-ink pb-3">
-          <span>LORNA / Research</span>
+          <span>Lorna / Research</span>
           <span className="hidden md:inline">{t.hero.masthead}</span>
           {latest && (
             <span>

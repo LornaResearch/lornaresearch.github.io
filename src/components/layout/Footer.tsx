@@ -22,7 +22,7 @@ function hexdump(text: string) {
   return rows;
 }
 
-const dump = hexdump("LORNA RESEARCH // INDEPENDENT SECURITY RESEARCH");
+const dump = hexdump("Lorna Research // Independent security research");
 
 export function Footer() {
   const { t } = useLang();
