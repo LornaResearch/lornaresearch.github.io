@@ -53,4 +53,20 @@ for (const p of publications) {
 }
 
 await writeFile("dist/404.html", template);
-console.log(`prerender: ${publications.length + 1} pages + 404.html`);
+
+// Sitemap and robots.txt, so search engines find every page.
+const latest = publications.map((p) => p.date).sort().at(-1);
+const urls = [
+  { path: "/", lastmod: latest },
+  { path: "/publications/", lastmod: latest },
+  ...publications.map((p) => ({ path: `/publications/${p.slug}/`, lastmod: p.date })),
+];
+await writeFile(
+  "dist/sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `  <url><loc>${site.url}${u.path}</loc><lastmod>${u.lastmod}</lastmod></url>`)
+    .join("\n")}\n</urlset>\n`,
+);
+await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+
+console.log(`prerender: ${publications.length + 1} pages, 404.html, sitemap.xml (${urls.length} URLs), robots.txt`);
