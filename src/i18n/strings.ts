@@ -47,7 +47,7 @@ const en = {
     "Technical Analysis": "Technical Analysis",
     "Security Advisory": "Security Advisory",
   } satisfies Record<Category, string>,
-  fields: { author: "Author", published: "Published", category: "Category", cve: "CVE", disclosure: "Disclosure", product: "Product", affected: "Affected", weakness: "Weakness", credit: "Credit" },
+  fields: { author: "Author", published: "Published", category: "Category", cve: "CVE", disclosure: "Disclosure", product: "Product", affected: "Affected", weakness: "Weakness", credit: "Credit", stars: "GitHub stars" },
   placeholder: "Placeholder",
   placeholderNotice: "Placeholder entry: this page shows the article template and contains no real research.",
   article: {
@@ -129,7 +129,7 @@ const fr: Strings = {
     "Technical Analysis": "Analyse technique",
     "Security Advisory": "Avis de sécurité",
   },
-  fields: { author: "Auteur", published: "Publié le", category: "Catégorie", cve: "CVE", disclosure: "Divulgation", product: "Produit", affected: "Versions touchées", weakness: "Faiblesse", credit: "Crédit" },
+  fields: { author: "Auteur", published: "Publié le", category: "Catégorie", cve: "CVE", disclosure: "Divulgation", product: "Produit", affected: "Versions touchées", weakness: "Faiblesse", credit: "Crédit", stars: "Étoiles GitHub" },
   placeholder: "Exemple",
   placeholderNotice: "Entrée d'exemple : cette page montre le modèle d'article et ne contient aucune recherche réelle.",
   article: {

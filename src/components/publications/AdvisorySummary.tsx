@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { GithubStars } from "./GithubStars";
+import { useGithubStars } from "../../lib/useGithubStars";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { formatDate, getPublication, pick, type Publication, type Advisory } from "../../data/publications";
@@ -88,6 +90,7 @@ function FindingSummary({ pub }: { pub: Publication }) {
 
 function CveSummary({ pub, advisory: a }: { pub: Publication; advisory: Advisory }) {
   const { lang, t } = useLang();
+  const stars = useGithubStars(a.repo);
   const severity = t.severity[a.cvss.severity] ?? a.cvss.severity;
   const metrics = parseCvss4(a.cvss.vector);
   const groups = [...new Set(metrics.map((m) => m.group))];
@@ -106,6 +109,7 @@ function CveSummary({ pub, advisory: a }: { pub: Publication; advisory: Advisory
     ],
     [t.fields.published, formatDate(a.published, t.locale)],
     [t.fields.credit, a.credit],
+    ...(a.repo && stars !== undefined ? [[t.fields.stars, <GithubStars key="stars" repo={a.repo} stars={stars} />] as [string, ReactNode]] : []),
     ...(pub.disclosureStatus ? [[t.fields.disclosure, pick(pub.disclosureStatus, lang).text] as [string, ReactNode]] : []),
   ];
 

@@ -2,11 +2,15 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { formatDate, getPublication, pick, type Publication } from "../../data/publications";
 import { useLang } from "../../i18n/lang";
+import type { ReactNode } from "react";
+import { GithubStars } from "./GithubStars";
+import { useGithubStars } from "../../lib/useGithubStars";
 
 /** Research entry: a CVE (score block) or any other finding (category block), with links to its summary and write-up. */
 export function ResearchCard({ p }: { p: Publication }) {
   const { lang, t } = useLang();
   const a = p.advisory;
+  const stars = useGithubStars(a?.repo);
   const title = pick(p.title, lang);
   const description = pick(p.description, lang);
   const summaryUrl = `/publications/${p.slug}`;
@@ -50,11 +54,14 @@ export function ResearchCard({ p }: { p: Publication }) {
         </p>
         {a && (
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
-            {[
-              [t.fields.product, a.product],
-              [t.fields.affected, a.affected],
-              [t.fields.credit, a.credit],
-            ].map(([k, v]) => (
+            {(
+              [
+                [t.fields.product, a.product],
+                [t.fields.affected, a.affected],
+                [t.fields.credit, a.credit],
+                ...(a.repo && stars !== undefined ? [[t.fields.stars, <GithubStars key="stars" repo={a.repo} stars={stars} />]] : []),
+              ] as [string, ReactNode][]
+            ).map(([k, v]) => (
               <div key={k}>
                 <dt className="meta text-mist">{k}</dt>
                 <dd className="mt-1 font-mono text-sm">{v}</dd>

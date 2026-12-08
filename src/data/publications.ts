@@ -34,6 +34,7 @@ export interface Advisory {
   description: string;
   source: { label: string; url: string };
   references: string[];
+  repo?: string; // GitHub "owner/name" of the affected project; its live star count is shown
 }
 
 export interface Publication {
@@ -74,6 +75,7 @@ export const publications: Publication[] = [
     advisory: {
       title: "Netdata through 2.13.0 Use-After-Free via Data API Cardinality Limit",
       product: "Netdata Agent",
+      repo: "netdata/netdata",
       affected: "netdata <= 2.13.0",
       cwe: [{ id: "CWE-416", name: "Use After Free" }],
       cvss: { score: 6.9, severity: "Medium", vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:L/SC:N/SI:N/SA:N" },
