@@ -34,11 +34,14 @@ export function ResearchCard({ p }: { p: Publication }) {
       </div>
 
       <div className="min-w-0">
-        <p className="meta flex flex-wrap gap-x-3 gap-y-1 text-mist">
-          <time dateTime={a?.published ?? p.date}>{formatDate(a?.published ?? p.date, t.locale)}</time>
-          <span aria-hidden>/</span>
-          <span>{a ? a.cwe.map((c) => `${c.id} ${c.name}`).join(", ") : t.categories[p.category]}</span>
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <p className="meta flex flex-wrap gap-x-3 gap-y-1 text-mist">
+            <time dateTime={a?.published ?? p.date}>{formatDate(a?.published ?? p.date, t.locale)}</time>
+            <span aria-hidden>/</span>
+            <span>{a ? a.cwe.map((c) => `${c.id} ${c.name}`).join(", ") : t.categories[p.category]}</span>
+          </p>
+          {a?.logo && <img src={a.logo} alt={a.product} loading="lazy" className="h-6 w-auto md:h-7" />}
+        </div>
         <h3 className="display mt-4 text-[clamp(2.75rem,7vw,6.5rem)] break-words">
           <Link to={summaryUrl} lang={a ? undefined : (title.lang ?? undefined)} className="transition-colors duration-300 hover:text-signal-deep">
             {a ? p.cve?.[0] : title.text}

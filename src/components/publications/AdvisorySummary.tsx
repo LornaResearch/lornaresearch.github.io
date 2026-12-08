@@ -128,6 +128,7 @@ function CveSummary({ pub, advisory: a }: { pub: Publication; advisory: Advisory
             </span>
             <span>{t.advisory.severity(severity)}</span>
           </p>
+          {a.logo && <img src={a.logo} alt={a.product} className="mt-8 h-8 w-auto md:h-10" />}
           <h1 className="display mt-6 text-[clamp(3rem,11vw,11rem)] break-words">{cve}</h1>
           <p lang="en" className="mt-6 max-w-3xl text-xl leading-snug font-medium tracking-tight md:text-2xl">
             {a.title}
