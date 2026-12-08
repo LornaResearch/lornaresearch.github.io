@@ -4,16 +4,15 @@ import { useGithubStars } from "../../lib/useGithubStars";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { formatDate, getPublication, pick, type Publication, type Advisory } from "../../data/publications";
-import { site } from "../../config/site";
 import { useLang } from "../../i18n/lang";
 import { parseCvss4 } from "../../lib/cvss";
 import { PublicationRow } from "./PublicationRow";
 
 const cweUrl = (id: string) => `https://cwe.mitre.org/data/definitions/${id.replace("CWE-", "")}.html`;
 
-/** Summary page for a research entry: the CVE recap when it has advisory data, otherwise a plain summary. */
+/** Recap page of a CVE, built from its advisory data. */
 export function AdvisorySummary({ pub }: { pub: Publication }) {
-  return pub.advisory ? <CveSummary pub={pub} advisory={pub.advisory} /> : <FindingSummary pub={pub} />;
+  return pub.advisory ? <CveSummary pub={pub} advisory={pub.advisory} /> : null;
 }
 
 function RelatedWriteups({ pub }: { pub: Publication }) {
@@ -30,61 +29,6 @@ function RelatedWriteups({ pub }: { pub: Publication }) {
       ))}
       <div className="border-t border-ink" />
     </section>
-  );
-}
-
-function FindingSummary({ pub }: { pub: Publication }) {
-  const { lang, t } = useLang();
-  const title = pick(pub.title, lang);
-  const facts: [string, ReactNode][] = [
-    [t.fields.published, formatDate(pub.date, t.locale)],
-    [t.fields.category, t.categories[pub.category]],
-    [t.fields.author, site.author],
-    ...(pub.disclosureStatus ? [[t.fields.disclosure, pick(pub.disclosureStatus, lang).text] as [string, ReactNode]] : []),
-  ];
-  return (
-    <article lang={title.lang ?? undefined} className="px-6 pt-28 pb-28 md:px-11 md:pt-32">
-      <div className="mx-auto max-w-[1560px]">
-        <Link to="/#research" className="meta group inline-flex items-center gap-2 text-mist hover:text-ink">
-          <ArrowLeft aria-hidden strokeWidth={1.25} className="size-3.5 transition-transform duration-500 group-hover:-translate-x-1" />
-          {t.nav.research}
-        </Link>
-        <header className="mt-10 border-t-2 border-ink pt-4">
-          <p className="meta">
-            <span className="normal-case text-signal-deep">0x02</span> / {t.research.title}
-          </p>
-          <h1 className="display mt-6 max-w-6xl text-[clamp(3rem,8vw,7.5rem)] break-words">{title.text}</h1>
-          <p className="mt-6 max-w-3xl text-xl leading-snug font-medium tracking-tight break-words md:text-2xl">{pick(pub.description, lang).text}</p>
-        </header>
-        <dl className="mt-14 grid gap-x-8 border-t border-ink sm:grid-cols-2 lg:grid-cols-4">
-          {facts.map(([k, v]) => (
-            <div key={k} className="border-b border-ink/20 py-4">
-              <dt className="meta text-mist">{k}</dt>
-              <dd className="mt-1.5 text-lg leading-snug">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        {pub.keyPoints && (
-          <section aria-labelledby="keypoints-title" className="mt-20">
-            <h2 id="keypoints-title" className="meta mb-4">
-              {t.research.keyPoints}
-            </h2>
-            <ol className="border-t border-ink">
-              {pub.keyPoints.map((k, i) => {
-                const point = pick(k, lang);
-                return (
-                  <li key={i} className="grid grid-cols-[3.5rem_1fr] gap-4 border-b border-ink/20 py-5 md:grid-cols-[5rem_1fr]">
-                    <span className="meta normal-case pt-1 text-signal-deep">0x{(i + 1).toString(16).padStart(2, "0")}</span>
-                    <p lang={point.lang ?? undefined} className="max-w-3xl min-w-0 text-lg leading-snug break-words">{point.text}</p>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        )}
-        <RelatedWriteups pub={pub} />
-      </div>
-    </article>
   );
 }
 
@@ -124,7 +68,7 @@ function CveSummary({ pub, advisory: a }: { pub: Publication; advisory: Advisory
         <header className="mt-10 border-t-2 border-ink pt-4">
           <p className="meta flex justify-between gap-4">
             <span>
-              <span className="normal-case text-signal-deep">0x01</span> / {t.advisory.crumb}
+              {t.advisory.crumb}
             </span>
             <span>{t.advisory.severity(severity)}</span>
           </p>

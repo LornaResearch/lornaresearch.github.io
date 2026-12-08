@@ -9,7 +9,7 @@ export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 px-3 py-20 md:px-6 md:py-32">
       <div className="mx-auto max-w-[1560px] px-3 md:px-5">
-        <SectionHead hex="0x05" title={t.contact.title} id="contact-title" />
+        <SectionHead title={t.contact.title} id="contact-title" />
         <Reveal className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-5">
           <ul className="space-y-1 lg:col-span-5">
             {t.contact.topics.map((topic) => (

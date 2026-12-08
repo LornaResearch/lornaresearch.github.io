@@ -10,13 +10,13 @@
   --color-ink-2: #1c2036;
   --color-indigo: #2f344b;
   --color-slate: #4d5369;
-  --color-mist: #6c738a;
+  --color-mist: #666c82;
   --color-haze: #aeb3c3;
   --color-paper: #f4f1e7;
   --color-paper-2: #ebe6d8;
   --color-rule: #d8d2c2;
   /* The one spot ink. Large type, marks and fills only; too light for small text on paper. */
-  --color-signal: #e2412a;
+  --color-signal: #e44c37; /* ink text on it stays AA */
   --color-signal-deep: #c4321d; /* same hue, AA on paper for small text */
 
   /* Bold condensed grotesk, echoing the logo's lettering. */
@@ -96,12 +96,11 @@
   margin-top: 1.25em;
 }
 .prose h2 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: 2.5rem;
-  line-height: 0.95;
-  margin-top: 2.5em;
+  font-weight: 650;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-top: 2.25em;
   scroll-margin-top: 6rem;
 }
 .prose h3 {

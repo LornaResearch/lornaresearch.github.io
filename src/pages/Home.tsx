@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLang } from "../i18n/lang";
 import { Hero } from "../sections/Hero";
 import { FeaturedResearch } from "../sections/FeaturedResearch";
-import { cves, findings } from "../data/publications";
+import { articles, cves } from "../data/publications";
 import { About } from "../sections/About";
 import { Contact } from "../sections/Contact";
 
@@ -14,8 +14,8 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <FeaturedResearch id="cve" hex="0x01" title={t.nav.cve} items={cves} />
-      <FeaturedResearch id="research" hex="0x02" title={t.research.title} items={findings} />
+      <FeaturedResearch id="latest" title={t.research.latest} items={articles} limit={5} />
+      <FeaturedResearch id="cve" title={t.nav.cve} items={cves} />
       <About />
       <Contact />
     </>

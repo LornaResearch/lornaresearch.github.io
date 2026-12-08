@@ -6,6 +6,7 @@ export const site = {
   name: "Lorna Research",
   url: "https://lornaresearch.github.io", // public origin, used for absolute links in page metadata
   author: "0xbbuddha",
+  authorUrl: "https://github.com/0xbbuddha",
   contact: {
     email: "0xdeadbeef@0xbbuddha.fr",
     pgpKeyUrl: "/pgp.asc", // public key, served from public/pgp.asc

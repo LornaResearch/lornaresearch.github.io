@@ -1,3 +1,4 @@
+import { site } from "../config/site";
 import { SectionHead } from "../components/ui/SectionHead";
 import { Reveal } from "../components/ui/Reveal";
 import { PrintImage } from "../components/ui/PrintImage";
@@ -9,7 +10,7 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="scroll-mt-16 bg-ink px-3 py-20 text-paper md:px-6 md:py-32">
       <div className="mx-auto max-w-[1560px] px-3 md:px-5">
-        <SectionHead hex="0x04" title={t.about.title} id="about-title" dark />
+        <SectionHead title={t.about.title} id="about-title" />
 
         <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-5">
           {/* Second, tighter crop of the same print: her face against the rain-streaked window. */}
@@ -24,7 +25,7 @@ export function About() {
                   />
                 </div>
               </div>
-              <figcaption className="meta mt-3 text-haze">Fig. <span className="normal-case">0x04</span>, {t.about.figure}</figcaption>
+              <figcaption className="meta mt-3 text-haze">{t.about.figure}</figcaption>
             </figure>
           </Reveal>
 
@@ -38,13 +39,18 @@ export function About() {
               <p className="mt-8 max-w-xl leading-relaxed text-haze">
                 {t.about.body}
               </p>
+              <p className="meta mt-6 text-haze">
+                {t.about.by}{" "}
+                <a href={site.authorUrl} target="_blank" rel="noreferrer" className="link-line normal-case text-paper">
+                  {site.author}
+                </a>
+              </p>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="meta mb-3 text-haze">{t.about.interestsTitle}</p>
               <ol className="border-t border-indigo">
-                {t.about.interests.map((item, i) => (
+                {t.about.interests.map((item) => (
                   <li key={item} className="flex items-baseline gap-6 border-b border-indigo py-3.5">
-                    <span className="meta normal-case text-signal">0x{(i + 1).toString(16).padStart(2, "0")}</span>
                     <span className="display text-3xl md:text-4xl">{item}</span>
                   </li>
                 ))}

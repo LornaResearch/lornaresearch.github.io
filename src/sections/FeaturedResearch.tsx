@@ -2,23 +2,24 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import type { Publication } from "../data/publications";
 import { ResearchCard } from "../components/publications/ResearchCard";
+import { PublicationRow } from "../components/publications/PublicationRow";
 import { SectionHead } from "../components/ui/SectionHead";
 import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/lang";
 
-/** A home list of research entries (CVEs or other findings), each with a summary and its write-up. Shows the latest `limit`, then links to the archive. */
-export function FeaturedResearch({ id, hex, title, items, limit = 3 }: { id: string; hex: string; title: string; items: Publication[]; limit?: number }) {
+/** A home list: articles as rows, CVEs as cards. Shows the latest `limit`, then links to the archive. */
+export function FeaturedResearch({ id, title, items, limit = 3 }: { id: string; title: string; items: Publication[]; limit?: number }) {
   const { t } = useLang();
   if (!items.length) return null;
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-16 px-3 py-20 md:px-6 md:py-32">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-16 px-3 py-16 md:px-6 md:py-24">
       <div className="mx-auto max-w-[1560px] px-3 md:px-5">
-        <SectionHead hex={hex} title={title} id={`${id}-title`} aside={<span>{t.research.count(items.length)}</span>} />
-        <ol className="mt-12 md:mt-16">
+        <SectionHead title={title} id={`${id}-title`} aside={<span>{t.research.count(items.length)}</span>} />
+        <ol className="mt-8 md:mt-10">
           {items.slice(0, limit).map((p, i) => (
             <li key={p.slug}>
               <Reveal delay={i * 0.08}>
-                <ResearchCard p={p} />
+                {p.kind === "research" ? <ResearchCard p={p} /> : <PublicationRow p={p} />}
               </Reveal>
             </li>
           ))}

@@ -6,29 +6,24 @@ import type { ReactNode } from "react";
 import { GithubStars } from "./GithubStars";
 import { useGithubStars } from "../../lib/useGithubStars";
 
-/** Research entry: a CVE (score block) or any other finding (category block), with links to its summary and write-up. */
+/** CVE entry: score block, advisory facts, and a link to the write-up (the recap page is secondary). */
 export function ResearchCard({ p }: { p: Publication }) {
   const { lang, t } = useLang();
   const a = p.advisory;
   const stars = useGithubStars(a?.repo);
-  const title = pick(p.title, lang);
   const description = pick(p.description, lang);
   const summaryUrl = `/publications/${p.slug}`;
   const article = p.related?.map(getPublication).find((r) => r && r.kind !== "research");
+  const mainUrl = article ? `/publications/${article.slug}` : summaryUrl;
 
   return (
-    <article className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-ink py-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 md:py-10">
+    <article className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-ink py-8 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8 md:py-10">
       <div className="flex items-end justify-between gap-4 bg-signal p-4 text-ink md:aspect-square md:flex-col md:items-start">
-        {a ? (
+        {a && (
           <>
             <span className="meta">CVSS 4.0</span>
-            <span className="display text-7xl leading-none">{a.cvss.score.toFixed(1)}</span>
-            <span className="display text-2xl">{t.severity[a.cvss.severity] ?? a.cvss.severity}</span>
-          </>
-        ) : (
-          <>
-            <span className="meta">{t.research.title}</span>
-            <span className="display min-w-0 text-3xl break-words">{t.categories[p.category]}</span>
+            <span className="display text-6xl leading-none">{a.cvss.score.toFixed(1)}</span>
+            <span className="display text-xl">{t.severity[a.cvss.severity] ?? a.cvss.severity}</span>
           </>
         )}
       </div>
@@ -42,13 +37,13 @@ export function ResearchCard({ p }: { p: Publication }) {
           </p>
           {a?.logo && <img src={a.logo} alt={a.product} loading="lazy" className="h-6 w-auto md:h-7" />}
         </div>
-        <h3 className="display mt-4 text-[clamp(2.75rem,7vw,6.5rem)] break-words">
-          <Link to={summaryUrl} lang={a ? undefined : (title.lang ?? undefined)} className="transition-colors duration-300 hover:text-signal-deep">
-            {a ? p.cve?.[0] : title.text}
+        <h3 className="display mt-4 text-[clamp(2.25rem,4.5vw,3.75rem)] break-words">
+          <Link to={mainUrl} className="transition-colors duration-300 hover:text-signal-deep">
+            {p.cve?.[0] ?? pick(p.title, lang).text}
           </Link>
         </h3>
         {a && (
-          <p lang="en" className="mt-3 max-w-3xl text-xl leading-snug font-medium tracking-tight md:text-2xl">
+          <p lang="en" className="mt-2 max-w-3xl text-lg leading-snug font-medium tracking-tight md:text-xl">
             {a.title}
           </p>
         )}
@@ -73,14 +68,7 @@ export function ResearchCard({ p }: { p: Publication }) {
           </dl>
         )}
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            to={summaryUrl}
-            className="group meta inline-flex items-center gap-3 border border-ink px-4 py-3 transition-colors duration-300 hover:bg-ink hover:text-paper"
-          >
-            {t.research.summary}
-            <ArrowRight aria-hidden strokeWidth={1.5} className="size-4 transition-transform duration-500 ease-soft group-hover:translate-x-1" />
-          </Link>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           {article && (
             <Link
               to={`/publications/${article.slug}`}
@@ -90,6 +78,10 @@ export function ResearchCard({ p }: { p: Publication }) {
               <ArrowUpRight aria-hidden strokeWidth={1.5} className="size-4 transition-transform duration-500 ease-soft group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           )}
+          <Link to={summaryUrl} className="group meta inline-flex items-center gap-2 text-slate hover:text-ink">
+            <span className="link-line">{t.research.summary}</span>
+            <ArrowRight aria-hidden strokeWidth={1.5} className="size-3.5 transition-transform duration-500 ease-soft group-hover:translate-x-1" />
+          </Link>
         </div>
       </div>
     </article>

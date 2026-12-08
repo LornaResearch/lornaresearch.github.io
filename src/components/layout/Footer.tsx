@@ -46,7 +46,6 @@ export function Footer() {
               {navLinks.map((l) => (
                 <li key={l.to}>
                   <Link to={l.to} className="group display flex items-baseline gap-3 text-3xl">
-                    <span className="meta normal-case text-signal">{l.hex}</span>
                     <span className="link-line">{t.nav[l.key]}</span>
                   </Link>
                 </li>
@@ -65,7 +64,7 @@ export function Footer() {
             )}
           </nav>
         </div>
-        <div className="meta mt-14 flex flex-col gap-2 text-mist sm:flex-row sm:justify-between">
+        <div className="meta mt-14 flex flex-col gap-2 text-haze sm:flex-row sm:justify-between">
           <span>
             © {year} {site.name}
           </span>

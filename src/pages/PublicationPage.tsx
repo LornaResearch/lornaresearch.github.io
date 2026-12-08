@@ -110,11 +110,8 @@ export default function PublicationPage() {
 
   const tocList = (
     <ol className="space-y-2.5 text-[0.8125rem]">
-      {toc.map((item, i) => (
+      {toc.map((item) => (
         <li key={item.id} className={`flex gap-3 ${item.depth === 3 ? "pl-4" : ""}`}>
-          <span aria-hidden className={`font-mono text-[0.7rem] leading-5 ${active === item.id ? "text-signal-deep" : "text-haze"}`}>
-            {i.toString(16).padStart(2, "0")}
-          </span>
           <a
             href={`#${item.id}`}
             aria-current={active === item.id ? "location" : undefined}
@@ -134,8 +131,8 @@ export default function PublicationPage() {
           <ArrowLeft aria-hidden strokeWidth={1.25} className="size-3.5 transition-transform duration-500 group-hover:-translate-x-1" />
           {t.nav.publications}
         </Link>
-        <h1 className="display mt-10 max-w-5xl text-[3rem] leading-[0.9] break-words md:text-[5.5rem]">{title?.text}</h1>
-        <p className="mt-8 max-w-2xl text-xl leading-snug font-medium tracking-tight break-words md:text-2xl">{pick(pub.description, lang).text}</p>
+        <h1 className="mt-10 max-w-4xl text-[2.25rem] leading-[1.08] font-semibold tracking-tight break-words md:text-[3.5rem]">{title?.text}</h1>
+        <p className="mt-6 max-w-2xl text-lg leading-snug text-slate break-words md:text-xl">{pick(pub.description, lang).text}</p>
 
         <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-ink py-6 md:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
           {facts.map(([k, v]) => (

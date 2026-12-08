@@ -53,7 +53,6 @@ export function Nav() {
           {navLinks.map((l) => (
             <li key={l.to}>
               <Link to={l.to} className="meta group whitespace-nowrap">
-                <span className="hidden normal-case text-mist transition-colors group-hover:text-signal-deep lg:inline">{l.hex} </span>
                 <span className="link-line pb-0.5">{t.nav[l.key]}</span>
               </Link>
             </li>
@@ -96,14 +95,13 @@ export function Nav() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.06 * i + 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Link ref={i === 0 ? firstLink : undefined} to={l.to} onClick={() => setOpen(false)} className="display flex items-baseline gap-4 text-7xl">
-                    <span className="meta normal-case text-signal">{l.hex}</span>
+                  <Link ref={i === 0 ? firstLink : undefined} to={l.to} onClick={() => setOpen(false)} className="display flex items-baseline gap-4 text-[min(4.5rem,16vw)]">
                     {t.nav[l.key]}
                   </Link>
                 </motion.li>
               ))}
             </ul>
-            <p className="meta mt-12 text-mist">Lorna Research · {t.tagline}</p>
+            <p className="meta mt-12 text-haze">Lorna Research · {t.tagline}</p>
           </motion.div>
         )}
       </AnimatePresence>

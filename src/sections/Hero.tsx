@@ -26,7 +26,7 @@ export function Hero() {
           )}
         </div>
 
-        <div className="relative mt-4 grid lg:mt-5 lg:min-h-[calc(100svh-11rem)] lg:grid-cols-12 lg:gap-5">
+        <div className="relative mt-4 grid lg:mt-5 lg:min-h-[min(calc(100svh-11rem),640px)] lg:grid-cols-12 lg:gap-5">
           <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:aspect-auto">
             <PrintImage
               priority
@@ -37,7 +37,7 @@ export function Hero() {
 
           <h1
             id="hero-title"
-            className="display relative z-10 -mt-[1.55em] text-[clamp(min(3.6rem,15.5vw),10.5vw,11.5rem)] leading-[0.9] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0"
+            className="display relative z-10 -mt-[1.55em] text-[clamp(min(3.6rem,15.5vw),8.5vw,9rem)] leading-[0.9] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0"
           >
             {lines.map((l, i) => (
               <span key={l.text} className="block">
@@ -62,7 +62,7 @@ export function Hero() {
             <p className="max-w-sm text-xl leading-snug font-medium tracking-tight md:text-2xl">
               {t.hero.intro}
             </p>
-            <a href="#cve" className="group meta inline-flex items-center gap-3 self-start">
+            <a href="#latest" className="group meta inline-flex items-center gap-3 self-start">
               <span className="border-b border-ink pb-1 transition-colors group-hover:border-signal group-hover:text-signal-deep">
                 {t.hero.cta}
               </span>

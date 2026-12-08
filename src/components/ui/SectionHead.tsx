@@ -1,18 +1,13 @@
 import type { ReactNode } from "react";
 
-/** Section heading: hex offset + giant condensed word set across the measure. */
-export function SectionHead({ hex, title, id, aside, dark = false }: { hex: string; title: string; id: string; aside?: ReactNode; dark?: boolean }) {
+/** Section heading: a rule, the title, and an optional note on the right. */
+export function SectionHead({ title, id, aside }: { title: string; id: string; aside?: ReactNode }) {
   return (
-    <div className="border-t-2 border-current pt-4">
-      <div className="meta flex items-center justify-between">
-        <span>
-          <span className={`normal-case ${dark ? "text-signal" : "text-signal-deep"}`}>{hex}</span> / {title}
-        </span>
-        {aside}
-      </div>
-      <h2 id={id} className="display mt-6 text-[clamp(4rem,14vw,13rem)]">
+    <div className="flex items-end justify-between gap-4 border-t-2 border-current pt-4">
+      <h2 id={id} className="display text-[clamp(2.5rem,6vw,4.75rem)]">
         {title}
       </h2>
+      {aside && <span className="meta pb-1.5">{aside}</span>}
     </div>
   );
 }
