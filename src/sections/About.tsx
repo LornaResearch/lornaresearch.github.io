@@ -19,7 +19,7 @@ export function About() {
                 <div className="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[4/5]">
                   <PrintImage
                     alt={t.about.alt}
-                    imgClassName="origin-[85%_8%] scale-[1.9] object-[85%_8%]"
+                    imgClassName="origin-[57%_31%] scale-[1.8] object-[57%_31%] sm:scale-[1.15] lg:scale-[1.8]"
                     offset={[-3, 2]}
                   />
                 </div>
