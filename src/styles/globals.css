@@ -1,0 +1,262 @@
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+
+/* Palette sampled from the brand assets: ink = darkest tone of the visual, paper = logo plate. */
+@theme {
+  --color-ink: #121527;
+  --color-ink-2: #1c2036;
+  --color-indigo: #2f344b;
+  --color-slate: #4d5369;
+  --color-mist: #6c738a;
+  --color-haze: #aeb3c3;
+  --color-paper: #f4f1e7;
+  --color-paper-2: #ebe6d8;
+  --color-rule: #d8d2c2;
+  /* The one spot ink. Large type, marks and fills only; too light for small text on paper. */
+  --color-signal: #e2412a;
+  --color-signal-deep: #c4321d; /* same hue, AA on paper for small text */
+
+  /* Bold condensed grotesk, echoing the logo's lettering. */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 1.5px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Display set: heavy condensed capitals, tight. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+}
+
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Underline that draws in from the left on hover. */
+@utility link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-soft);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+/* ---------- Article prose ---------- */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--color-ink);
+}
+.prose > * + * {
+  margin-top: 1.25em;
+}
+.prose h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 2.5rem;
+  line-height: 0.95;
+  margin-top: 2.5em;
+  scroll-margin-top: 6rem;
+}
+.prose h3 {
+  font-weight: 600;
+  font-size: 1.125rem;
+  margin-top: 2em;
+  scroll-margin-top: 6rem;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-mist);
+}
+.prose a:hover {
+  text-decoration-color: var(--color-ink);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+.prose ul {
+  list-style: square;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose li::marker {
+  color: var(--color-mist);
+}
+.prose blockquote {
+  border-left: 1px solid var(--color-ink);
+  padding-left: 1.25em;
+  color: var(--color-slate);
+  font-style: italic;
+}
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-paper-2);
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+}
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  background: var(--color-ink);
+  color: #dcdfe8;
+  padding: 1.25rem 1.5rem;
+  overflow-x: auto;
+  border-radius: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.prose img {
+  width: 100%;
+  height: auto;
+}
+.prose figure figcaption,
+.prose img + em {
+  display: block;
+  margin-top: 0.75em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-mist);
+  font-style: normal;
+}
+.prose table {
+  width: 100%;
+  font-size: 0.9rem;
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.5em 0.75em 0.5em 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mist);
+  font-weight: 400;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  margin: 3em 0;
+}
+
+/* highlight.js tokens, tuned to the indigo palette */
+.hljs-comment,
+.hljs-quote {
+  color: #6c738a;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-type {
+  color: #b8bff5;
+}
+.hljs-string,
+.hljs-attr,
+.hljs-regexp {
+  color: #e6d9b8;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol {
+  color: #f0b8a8;
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+  color: #ffffff;
+}
+.hljs-meta,
+.hljs-variable,
+.hljs-params {
+  color: #aeb3c3;
+}
+
+.group:hover .link-line,
+.group:focus-visible .link-line {
+  background-size: 100% 1px;
+}
+
+/* Printer's crop marks, placed in the corners of a framed area. */
+.crop-marks {
+  --m: 18px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / var(--m) 1px,
+    linear-gradient(currentColor, currentColor) 0 0 / 1px var(--m),
+    linear-gradient(currentColor, currentColor) 100% 0 / var(--m) 1px,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1px var(--m),
+    linear-gradient(currentColor, currentColor) 0 100% / var(--m) 1px,
+    linear-gradient(currentColor, currentColor) 0 100% / 1px var(--m),
+    linear-gradient(currentColor, currentColor) 100% 100% / var(--m) 1px,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1px var(--m);
+  background-repeat: no-repeat;
+}
+
+/* Long unbroken values (CVSS vectors, hashes) wrap instead of widening the table. */
+.prose td code {
+  word-break: break-all;
+}
+
+/* Long bare tokens (URLs, identifiers) wrap on narrow screens instead of widening the page. */
+.prose p,
+.prose li {
+  overflow-wrap: anywhere;
+}
