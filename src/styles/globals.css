@@ -19,6 +19,12 @@
   --color-signal: #e44c37; /* ink text on it stays AA */
   --color-signal-deep: #c4321d; /* same hue, AA on paper for small text */
 
+  /* CVSS severity: yellow, orange, red, dark red. Text on each is picked for AA contrast. */
+  --color-sev-low: #e8c547;
+  --color-sev-medium: #f0912d;
+  --color-sev-high: #c8292b;
+  --color-sev-critical: #7d1420;
+
   /* Bold condensed grotesk, echoing the logo's lettering. */
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;

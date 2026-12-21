@@ -1,7 +1,5 @@
 import { site } from "../config/site";
 import { SectionHead } from "../components/ui/SectionHead";
-import { Reveal } from "../components/ui/Reveal";
-import { PrintImage } from "../components/ui/PrintImage";
 import { useLang } from "../i18n/lang";
 
 export function About() {
@@ -13,24 +11,21 @@ export function About() {
         <SectionHead title={t.about.title} id="about-title" />
 
         <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-5">
-          {/* Second, tighter crop of the same print: her face against the rain-streaked window. */}
-          <Reveal className="lg:col-span-5">
-            <figure>
-              <div className="crop-marks p-3 text-haze">
-                <div className="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[4/5]">
-                  <PrintImage
-                    alt={t.about.alt}
-                    imgClassName="origin-[57%_31%] scale-[1.8] object-[57%_31%] sm:scale-[1.15] lg:scale-[1.8]"
-                    offset={[-3, 2]}
-                  />
-                </div>
-              </div>
-              <figcaption className="meta mt-3 text-haze">{t.about.figure}</figcaption>
-            </figure>
-          </Reveal>
+          <div className="lg:col-span-5">
+            <img
+              src="/images/lorna-logo-480.webp"
+              srcSet="/images/lorna-logo-480.webp 480w, /images/lorna-logo.png 512w"
+              sizes="(min-width: 1024px) 34vw, 90vw"
+              width={480}
+              height={480}
+              loading="lazy"
+              alt="Lorna Research"
+              className="aspect-square w-full max-w-md"
+            />
+          </div>
 
           <div className="flex flex-col justify-between gap-14 lg:col-span-6 lg:col-start-7">
-            <Reveal>
+            <div>
               <p className="text-[1.75rem] leading-[1.2] font-medium tracking-tight md:text-[2.5rem]">
                 {before}
                 <span className="bg-signal px-1 text-ink [box-decoration-break:clone]">{highlight}</span>
@@ -45,8 +40,8 @@ export function About() {
                   {site.author}
                 </a>
               </p>
-            </Reveal>
-            <Reveal delay={0.1}>
+            </div>
+            <div>
               <p className="meta mb-3 text-haze">{t.about.interestsTitle}</p>
               <ol className="border-t border-indigo">
                 {t.about.interests.map((item) => (
@@ -55,7 +50,7 @@ export function About() {
                   </li>
                 ))}
               </ol>
-            </Reveal>
+            </div>
           </div>
         </div>
       </div>

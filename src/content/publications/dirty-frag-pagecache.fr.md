@@ -4,7 +4,7 @@ Ce qui m'amuse le plus en ce moment, c'est de prendre les PoC des dernières vul
 
 Le printemps 2026 a été particulièrement chargé côté vulnérabilités noyau Linux. En l'espace de quelques semaines, cinq bugs distincts ont été publiés, qui partagent tous une caractéristique frappante : le noyau écrit dans ses propres fichiers en lecture seule, sans toucher au disque, sans race condition, sans corruption mémoire au sens classique du terme. Copyfail d'abord, en avril. Puis la famille dirty frag en mai - quatre variantes du même primitif. Et pintheft, qui arrive au même résultat par un chemin complètement différent.
 
-Cet article est ma synthèse de ce que j'ai appris en plongeant dans chacun de ces exploits. Je ne suis pas l'auteur de ces découvertes - le crédit va à Theori / Xint Code pour copyfail, à V4bel pour dirty frag, et à Aaron Esau / V12 pour dirtydecrypt, fragnesia et pintheft. Mon apport, c'est l'analyse unifiée.
+Cet article rassemble ce que j'ai appris en lisant chacun de ces exploits. Je ne suis pas l'auteur de ces découvertes : le crédit va à Theori / Xint Code pour copyfail, à V4bel pour dirty frag, et à Aaron Esau / V12 pour dirtydecrypt, fragnesia et pintheft. Mon apport, c'est l'analyse unifiée.
 
 ![This is fine : le noyau en train de déchiffrer dans son propre page cache](/images/articles/dirty-frag-pagecache/meme-fine.fr.webp)
 *Vibe général de cette famille de bugs*

@@ -4,7 +4,7 @@ What I enjoy most right now is taking the PoCs of the latest Linux vulnerabiliti
 
 Spring 2026 was particularly busy on the Linux kernel front. Within a few weeks, five distinct bugs were published, all sharing one striking property: the kernel writes into its own read-only files, without touching the disk, without a race condition, without memory corruption in the classic sense. Copyfail first, in April. Then the dirty frag family in May: four variants of the same primitive. And pintheft, which gets to the same result by a completely different path.
 
-This article is my synthesis of what I learned by diving into each of these exploits. I did not discover any of them: credit goes to Theori / Xint Code for copyfail, to V4bel for dirty frag, and to Aaron Esau / V12 for dirtydecrypt, fragnesia and pintheft. My contribution is the unified analysis.
+This article is what I learned by reading through each of these exploits. I did not discover any of them: credit goes to Theori / Xint Code for copyfail, to V4bel for dirty frag, and to Aaron Esau / V12 for dirtydecrypt, fragnesia and pintheft. My contribution is the unified analysis.
 
 ![This is fine: the kernel decrypting straight into its own page cache](/images/articles/dirty-frag-pagecache/meme-fine.en.webp)
 *The general vibe of this bug family*

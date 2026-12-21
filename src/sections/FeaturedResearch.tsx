@@ -4,7 +4,6 @@ import type { Publication } from "../data/publications";
 import { ResearchCard } from "../components/publications/ResearchCard";
 import { PublicationRow } from "../components/publications/PublicationRow";
 import { SectionHead } from "../components/ui/SectionHead";
-import { Reveal } from "../components/ui/Reveal";
 import { useLang } from "../i18n/lang";
 
 /** A home list: articles as rows, CVEs as cards. Shows the latest `limit`, then links to the archive. */
@@ -16,12 +15,8 @@ export function FeaturedResearch({ id, title, items, limit = 3 }: { id: string; 
       <div className="mx-auto max-w-[1560px] px-3 md:px-5">
         <SectionHead title={title} id={`${id}-title`} aside={<span>{t.research.count(items.length)}</span>} />
         <ol className="mt-8 md:mt-10">
-          {items.slice(0, limit).map((p, i) => (
-            <li key={p.slug}>
-              <Reveal delay={i * 0.08}>
-                {p.kind === "research" ? <ResearchCard p={p} /> : <PublicationRow p={p} />}
-              </Reveal>
-            </li>
+          {items.slice(0, limit).map((p) => (
+            <li key={p.slug}>{p.kind === "research" ? <ResearchCard p={p} /> : <PublicationRow p={p} />}</li>
           ))}
         </ol>
         <div className="border-t border-ink" />

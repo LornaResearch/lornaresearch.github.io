@@ -42,7 +42,7 @@ async function write(path, html) {
 await write("/publications/", render({
   path: "/publications/",
   title: "Publications · Lorna Research",
-  description: "Research articles and technical write-ups from Lorna Research: vulnerability research, reverse engineering and technical analysis.",
+  description: "Every write-up on Lorna Research, newest first: Linux kernel exploitation, reverse engineering, Bluetooth, and the Netdata and sudo CVEs.",
 }));
 
 for (const p of publications) {

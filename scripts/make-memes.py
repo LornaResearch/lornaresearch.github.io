@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Article memes, on classic templates (scripts/meme-templates, from imgflip).
 
-Run: python3 scripts/make-memes.py
+Run: python3 scripts/make-memes.py [key prefix, e.g. netdata/]
 Needs ImageMagick 7 (`magick`) and the Noto Sans fonts. Edit MEMES to change captions; each meme
 is written as public/images/articles/<key>.<lang>.webp, the key being "<article folder>/<name>".
 """
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -94,6 +95,26 @@ MEMES = {
         "fr": ["execve(/usr/bin/su) après l'exploit :"],
         "en": ["execve(/usr/bin/su) after the exploit:"],
     },
+    "sudo-logsrvd-cve-2026-149763/meme-fine": {
+        "template": "thisisfine.jpg",
+        "boxes": [(20, 246, 560, 84, "impact")],
+        "fr": ["Le serveur d'audit qui journalise sa propre mort"],
+        "en": ["The audit server logging its own death"],
+    },
+    "sudo-logsrvd-cve-2026-149763/meme-same": {
+        "template": "samepicture.jpg",
+        "top_bar": 90,
+        "boxes": [(20, 10, 760, 70, "plain"), (14, 140, 200, 64, "impact"), (226, 140, 160, 64, "impact")],
+        "fr": ["handle_restart() devant deux états RUNNING :", "Session acceptée", "Session redémarrée"],
+        "en": ["handle_restart() looking at two RUNNING states:", "Accepted session", "Restarted session"],
+    },
+    "sudo-logsrvd-cve-2026-149763/meme-pikachu": {
+        "template": "pikachu.png",
+        "top_bar": 200,
+        "boxes": [(40, 20, 1274, 160, "plain")],
+        "fr": ["sudo_logsrvd après un simple Restart + Exit :"],
+        "en": ["sudo_logsrvd after a simple Restart + Exit:"],
+    },
 }
 
 
@@ -117,6 +138,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         for name, m in MEMES.items():
+            if not name.startswith(sys.argv[1] if len(sys.argv) > 1 else ""):
+                continue
             base = t / f"{name.replace('/', '-')}.png"
             prep = ["magick", str(TEMPLATES / m["template"])]
             if m.get("top_bar"):

@@ -262,7 +262,7 @@ Once you understand the protocol, it is hard not to look at what it means for se
 
 ### Observation 1: trackable passively, without connecting
 
-A plain passive BLE scan is enough to spot my Marshalls without ever connecting to them. More importantly: the Motif II exposes a **fixed public Bluetooth address** on its classic transport, plus a **manufacturer company ID** (`0x065a`, registered with the Bluetooth SIG to **Marshall Group AB**, the entity that succeeded Zound Industries) in its manufacturer data. An address that never changes is a permanent tracking identifier.
+A plain passive BLE scan is enough to spot my Marshalls without ever connecting to them. Worse: the Motif II exposes a **fixed public Bluetooth address** on its classic transport, plus a **manufacturer company ID** (`0x065a`, registered with the Bluetooth SIG to **Marshall Group AB**, the entity that succeeded Zound Industries) in its manufacturer data. An address that never changes is a permanent tracking identifier.
 
 *Passive scan: my devices and the neighbourhood*
 

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { formatDate, getPublication, pick, type Publication } from "../../data/publications";
+import { formatDate, getPublication, pick, severityClass, type Publication } from "../../data/publications";
 import { useLang } from "../../i18n/lang";
 import type { ReactNode } from "react";
 import { GithubStars } from "./GithubStars";
@@ -18,7 +18,7 @@ export function ResearchCard({ p }: { p: Publication }) {
 
   return (
     <article className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-ink py-8 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8 md:py-10">
-      <div className="flex items-end justify-between gap-4 bg-signal p-4 text-ink md:aspect-square md:flex-col md:items-start">
+      <div className={`flex items-end justify-between gap-4 p-4 md:aspect-square md:flex-col md:items-start ${a ? severityClass[a.cvss.severity] ?? "bg-signal text-ink" : "bg-signal text-ink"}`}>
         {a && (
           <>
             <span className="meta">CVSS 4.0</span>

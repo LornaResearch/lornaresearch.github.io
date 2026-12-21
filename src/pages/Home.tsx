@@ -15,7 +15,7 @@ export default function Home() {
     <>
       <Hero />
       <FeaturedResearch id="latest" title={t.research.latest} items={articles} limit={5} />
-      <FeaturedResearch id="cve" title={t.nav.cve} items={cves} />
+      <FeaturedResearch id="cve" title={t.nav.cve} items={cves} limit={Infinity} />
       <About />
       <Contact />
     </>

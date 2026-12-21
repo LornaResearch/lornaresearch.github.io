@@ -3,7 +3,7 @@ import { GithubStars } from "./GithubStars";
 import { useGithubStars } from "../../lib/useGithubStars";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { formatDate, getPublication, pick, type Publication, type Advisory } from "../../data/publications";
+import { formatDate, getPublication, pick, severityClass, type Publication, type Advisory } from "../../data/publications";
 import { useLang } from "../../i18n/lang";
 import { parseCvss4 } from "../../lib/cvss";
 import { PublicationRow } from "./PublicationRow";
@@ -80,7 +80,7 @@ function CveSummary({ pub, advisory: a }: { pub: Publication; advisory: Advisory
         </header>
 
         <div className="mt-14 grid gap-5 lg:grid-cols-12">
-          <div className="flex flex-col justify-between bg-signal p-6 text-ink lg:col-span-4">
+          <div className={`flex flex-col justify-between p-6 lg:col-span-4 ${severityClass[a.cvss.severity] ?? "bg-signal text-ink"}`}>
             <p className="meta">{t.advisory.baseScore}</p>
             <p className="display mt-10 text-[8rem] leading-none md:text-[10rem]">{a.cvss.score.toFixed(1)}</p>
             <p className="display text-4xl">{severity}</p>

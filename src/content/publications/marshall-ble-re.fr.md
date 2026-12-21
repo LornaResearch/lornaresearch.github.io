@@ -262,7 +262,7 @@ Une fois le protocole compris, difficile de ne pas regarder ce que ça implique 
 
 ### Observation 1 - traçables passivement, sans connexion
 
-Un simple scan BLE passif suffit à repérer mes Marshall, sans jamais m'y connecter. Et surtout : le Motif II expose une **adresse Bluetooth publique fixe** sur son transport classique, plus un **company ID fabricant** (`0x065a`, enregistré au Bluetooth SIG sous **Marshall Group AB** - l'entité qui a succédé à Zound Industries) dans ses manufacturer data. Une adresse qui ne change jamais, c'est un identifiant de traçage permanent.
+Un simple scan BLE passif suffit à repérer mes Marshall, sans jamais m'y connecter. Pire : le Motif II expose une **adresse Bluetooth publique fixe** sur son transport classique, plus un **company ID fabricant** (`0x065a`, enregistré au Bluetooth SIG sous **Marshall Group AB**, l'entité qui a succédé à Zound Industries) dans ses manufacturer data. Une adresse qui ne change jamais, c'est un identifiant de traçage permanent.
 
 *Scan passif - mes appareils + le voisinage*
 
