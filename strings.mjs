@@ -1,7 +1,7 @@
 // Every piece of UI text, in both languages. Keep fr and en saying the same thing.
 export const site = {
   name: "Lorna Research",
-  url: "https://lornaresearch.github.io",
+  url: "https://lornaresearch.0xbbuddha.fr",
   author: "0xbbuddha",
   authorUrl: "https://github.com/0xbbuddha",
   homeUrl: "https://0xbbuddha.fr",

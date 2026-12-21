@@ -1,6 +1,6 @@
 # lorna-site
 
-Static rebuild of lornaresearch.github.io. No framework, no client JS.
+Static site behind lornaresearch.0xbbuddha.fr. No framework, no client JS.
 
     npm install
     npm run build     # writes dist/
