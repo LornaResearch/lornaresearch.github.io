@@ -126,22 +126,27 @@ document.querySelector(".theme").onclick = () => {
 `;
 }
 
-const cveRow = (p, lang) => {
-  const a = p.advisory;
-  return `<tr>
-  <td><a href="${pubUrl(p, lang)}">${esc(p.cve?.[0] ?? p.slug)}</a></td>
-  <td>${esc(a.product)}</td>
-  <td><span class="sev sev-${a.cvss.severity.toLowerCase()}">${a.cvss.score}</span> ${esc(a.cvss.severity)}</td>
-  <td><time datetime="${p.date}">${date(p.date, lang, "short")}</time></td>
-</tr>`;
-};
+// Home sections as terminal windows, the way 0xbbuddha.fr shows them.
+const term = (cmd, body, cls = "") => `<div class="term ${cls}">
+<p class="term-bar"><span aria-hidden="true">● ● ●</span> bash - ${cmd}</p>
+<div class="term-body">
+<p class="term-cmd">$ ${cmd}</p>
+${body}
+<p class="term-cursor" aria-hidden="true">█</p>
+</div>
+</div>`;
 
-const cveTable = (items, lang) => `<table class="cves">
-<thead><tr>${t[lang].cveCols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>
-<tbody>
-${items.map((p) => cveRow(p, lang)).join("\n")}
-</tbody>
-</table>`;
+const cveTerm = (items, lang) => term("cat /etc/cves.conf", `<ul>
+${items.map((p) => {
+  const a = p.advisory;
+  return `<li><a href="${pubUrl(p, lang)}"># ${esc(p.cve?.[0] ?? p.slug)}</a> <span class="term-dim">::</span> ${esc(a.product)} <time datetime="${p.date}">${p.date}</time> <span class="sev sev-${a.cvss.severity.toLowerCase()}">${esc(a.cvss.severity.toLowerCase())} · ${a.cvss.score}</span></li>`;
+}).join("\n")}
+</ul>`, "term-cves");
+
+const articleTerm = (items, lang) => term("ls -t ~/articles", `<ul>
+${items.map((p) => `<li><time datetime="${p.date}">${p.date}</time> <a href="${pubUrl(p, lang)}">${esc(pick(p.title, lang))}</a>
+<p class="term-dim">${esc(pick(p.description, lang))}</p></li>`).join("\n")}
+</ul>`, "term-articles");
 
 const entry = (p, lang) => `<li>
   <time datetime="${p.date}">${date(p.date, lang, "short")}</time>
@@ -166,19 +171,20 @@ ${["light", "dark"].map((m) => `    <picture class="for-${m}">
   <p>${s.plateLine}</p>
 </section>
 
+<p class="eyebrow">${articles.length} ${s.eyebrowArticles}</p>
 <h2 id="articles">${s.articles}</h2>
-<ul class="entries">
-${articles.map((p) => entry(p, lang)).join("\n")}
-</ul>
+${articleTerm(articles, lang)}
 
+<p class="eyebrow">${cves.length} ${s.eyebrowCves}</p>
 <h2 id="cves">${s.cves}</h2>
-${cveTable(cves, lang)}
+${cveTerm(cves, lang)}
 
 
+<p class="eyebrow">whoami</p>
 <h2 id="about">${s.about}</h2>
-${s.aboutText.map((x) => `<p>${x}</p>`).join("\n")}
+${term("whoami", `${s.aboutText.map((x) => `<p>${x}</p>`).join("\n")}
 <p>${s.contactText(mail)}</p>
-<pre class="fpr">${site.pgpFingerprint}</pre>
+<p class="term-dim">${site.pgpFingerprint}</p>`, "term-prose")}
 <p><a href="${prefix(lang)}/publications/">${s.archive}</a></p>`;
   return page({ lang, path: `${prefix(lang)}/`, description: s.description, main });
 }
@@ -207,6 +213,7 @@ async function article(p, lang) {
     : "";
   const main = `<article class="post">
 <header class="post-head">
+<p class="eyebrow">${s.categories[p.category]}</p>
 <h1>${esc(pick(p.title, lang))}</h1>
 <p class="byline">${s.by} <a href="${site.authorUrl}">${site.author}</a>, <time datetime="${p.date}">${date(p.date, lang)}</time> · ${s.categories[p.category]}</p>
 ${related(p, lang, s.advisoryOf)}
@@ -226,6 +233,7 @@ function advisory(p, lang) {
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   const main = `<article class="post">
 <header class="post-head">
+<p class="eyebrow">${esc(p.cve?.[0] ?? "")} · CVSS ${a.cvss.score}</p>
 <h1>${esc(pick(p.title, lang))}</h1>
 <p class="byline">${s.advisoryOf} · <time datetime="${p.date}">${date(p.date, lang)}</time></p>
 ${related(p, lang, s.writeup)}
@@ -257,8 +265,13 @@ async function setup(lang) {
   const s = t[lang];
   const b = await body("setup", lang);
   const main = `<article class="post">
-<header class="post-head"><h1>Setup</h1></header>
-<div class="prose">\n${b.html}</div>
+<header class="post-head"><p class="eyebrow">~/setup</p><h1>Setup</h1></header>
+${b.html.split(/(?=<h2 )/).map((part, i) => {
+  if (i === 0) return `<div class="prose">\n${part}</div>`;
+  // each section in its own terminal window, like the home page
+  const [, id, h2, rest] = part.match(/^(?:<h2 id="([^"]+)">)([\s\S]*?<\/h2>)([\s\S]*)$/);
+  return `<h2 id="${id}">${h2}\n${term(`cat ~/setup/${id}`, rest.trim(), "term-prose")}`;
+}).join("\n")}
 </article>`;
   return page({ lang, path: `${prefix(lang)}/setup/`, title: "Setup", description: s.setupDescription, main });
 }

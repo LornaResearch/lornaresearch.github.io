@@ -69,14 +69,13 @@ h2 a:hover::after, h3 a:hover::after { content: " #"; color: var(--grey); }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; display: block; overflow-x: auto; }
 th, td { text-align: left; padding: 0.4rem 0.8rem 0.4rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 th { border-bottom: 2px solid var(--ink); font-weight: 600; }
-table.cves { display: table; }
-table.cves td:first-child { white-space: nowrap; font-family: var(--mono); font-size: 0.85rem; }
 
-.sev { display: inline-block; min-width: 2.2em; padding: 0 0.3em; text-align: center; font-weight: 700; font-family: var(--mono); font-size: 0.85rem; }
-.sev-low { background: #e8c547; }
-.sev-medium { background: #f0912d; }
-.sev-high { background: #c8292b; color: #fff; }
-.sev-critical { background: #7d1420; color: #fff; }
+/* severity badges as on 0xbbuddha.fr: coloured text in a thin border */
+.sev { display: inline-block; padding: 0 0.4em; border: 1px solid; border-radius: 3px; font: 0.72rem/1.6 var(--mono); white-space: nowrap; }
+.sev-low { color: #34d399; }
+.sev-medium { color: #fbbf24; }
+.sev-high { color: #fb923c; }
+.sev-critical { color: #f87171; }
 
 .byline, .related, .note { color: var(--grey); margin: 0.2rem 0; }
 .note { background: var(--paper-2); padding: 0.5rem 0.8rem; margin: 1rem 0; color: var(--ink); }
@@ -104,7 +103,6 @@ footer { margin-top: 4rem; padding-top: 0.8rem; border-top: 1px solid var(--rule
 @media (max-width: 34rem) {
   .entries li { grid-template-columns: 1fr; gap: 0.1rem; }
   h1 { font-size: 2rem; }
-  table.cves { display: block; }
   dl.advisory { grid-template-columns: 1fr; }
   dl.advisory dd { margin-bottom: 0.5rem; }
 }
@@ -208,13 +206,11 @@ html.theme-dark {
   --title-color: hsl(326 68% 62%);
 }
 html.theme-dark pre { background: hsl(272 15% 8%); color: var(--ink); border: 1px solid var(--rule); }
-html.theme-dark .sev-low, html.theme-dark .sev-medium { color: #121527; }
 :root { --title-color: hsl(326 62% 44%); }
 
 /* anchors land below the sticky header */
 [id] { scroll-margin-top: 6rem; }
 @media (max-width: 34rem) {
-  table.cves th:last-child, table.cves td:last-child { display: none; }
 }
 
 /* Article and CVE pages: same title as the home page. */
@@ -248,3 +244,40 @@ html.theme-dark .sev-low, html.theme-dark .sev-medium { color: #121527; }
 
 .timeline { list-style: none; padding: 0; }
 .timeline time { font-weight: 600; margin-right: 0.4rem; }
+
+/* Small mono labels above titles, like the eyebrows on 0xbbuddha.fr. */
+.eyebrow { margin: 2.6rem 0 -0.5rem; font: 500 0.72rem/1 var(--mono); letter-spacing: 0.04em; color: var(--red); }
+.post-head .eyebrow { margin: 0 0 1rem; }
+
+/* The CVE list as a terminal window. Dark in both themes, like the code blocks. */
+.term { margin: 1rem 0; border: 1px solid hsl(272 12% 18%); border-radius: 6px; background: hsl(272 15% 8%); color: hsl(0 0% 96%); font: 0.85rem/1.7 var(--mono); overflow-x: auto; }
+.term-bar { margin: 0; padding: 0.45rem 0.9rem; border-bottom: 1px solid hsl(272 12% 18%); color: hsl(272 6% 60%); font-size: 0.75rem; }
+.term-bar span { margin-right: 0.8rem; letter-spacing: 0.15em; color: hsl(272 8% 32%); }
+.term-body { padding: 0.9rem 1rem 0.8rem; }
+.term-body p { margin: 0; }
+.term-cmd { color: hsl(326 68% 62%); margin-bottom: 0.6rem !important; }
+.term ul { list-style: none; margin: 0; padding: 0; }
+.term-cves li { white-space: nowrap; }
+.term a, .term a:visited { color: hsl(326 68% 62%); font-weight: 600; text-decoration: none; }
+.term a:hover { text-decoration: underline; }
+.term time, .term-dim { color: hsl(272 6% 55%); }
+.term-cursor { margin-top: 0.6rem !important; color: hsl(326 68% 62% / 0.5); }
+@media (prefers-reduced-motion: no-preference) {
+  .term-cursor { animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+}
+
+.entries time { font-family: var(--mono); font-size: 0.8rem; }
+@media (max-width: 34rem) { .term-cves li { white-space: normal; margin-bottom: 0.3rem; } }
+.term-articles li { margin-bottom: 0.9rem; }
+.term-articles li p { margin: 0.1rem 0 0 6.6em; font-size: 0.8rem; line-height: 1.55; }
+.term-articles time { margin-right: 0.8em; }
+@media (max-width: 34rem) { .term-articles li p { margin-left: 0; } .term-articles time { display: block; } }
+.term-prose .term-body p:not(.term-cmd):not(.term-cursor) { margin: 0 0 0.9rem; font-size: 0.82rem; line-height: 1.75; color: hsl(0 0% 88%); }
+.term-prose a, .term-prose a:visited { font-weight: 400; text-decoration: underline; }
+.term-prose .term-dim { color: hsl(272 6% 55%); overflow-wrap: anywhere; }
+/* on paper the bright badge colours are too pale, outside the dark terminal */
+html.theme-light :not(.term li) > .sev-low { color: #047857; }
+html.theme-light :not(.term li) > .sev-medium { color: #b45309; }
+html.theme-light :not(.term li) > .sev-high { color: #c2410c; }
+html.theme-light :not(.term li) > .sev-critical { color: #b91c1c; }
