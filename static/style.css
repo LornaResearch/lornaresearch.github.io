@@ -281,3 +281,11 @@ html.theme-light :not(.term li) > .sev-low { color: #047857; }
 html.theme-light :not(.term li) > .sev-medium { color: #b45309; }
 html.theme-light :not(.term li) > .sev-high { color: #c2410c; }
 html.theme-light :not(.term li) > .sev-critical { color: #b91c1c; }
+
+/* phones: logo on its own row, the two menus side by side under it */
+@media (max-width: 34rem) {
+  .top { grid-template-columns: auto auto; justify-content: space-between; row-gap: 0.75rem; padding: 0.9rem 0; }
+  .top .mark { grid-column: 1 / -1; order: -1; justify-self: center; }
+  .top .mark img { width: 44px; height: 44px; }
+  .top nav { font-size: 0.85rem; gap: 0.8rem; }
+}

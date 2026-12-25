@@ -103,6 +103,7 @@ document.documentElement.className = "theme-" + (localStorage.theme || "dark");
   </nav>
   <a class="mark" href="${home}"><img src="/images/lorna-logo-160.webp" alt="Lorna Research" width="56" height="56"></a>
   <nav>
+    <a href="${home}story/">${s.nav.story}</a>
     <a href="${home}#about">${s.nav.about}</a>
     <a href="${otherPath}" hreflang="${other}" lang="${other}">${t[other].other === "English" ? "FR" : "EN"}</a>
     <button class="theme" type="button" aria-label="${s.themeToggle}" title="${s.themeToggle}">◐</button>
@@ -261,19 +262,18 @@ ${a.references.map((r) => `<li><a href="${esc(r)}">${esc(r.replace("https://", "
   return page({ lang, path: pubUrl(p, lang), title: pick(p.title, lang), description: pick(p.description, lang), main, type: "article" });
 }
 
-async function setup(lang) {
-  const s = t[lang];
-  const b = await body("setup", lang);
+// A page made of markdown sections, each shown in its own terminal window, like the home page.
+async function sectionPage(name, lang, title, description) {
+  const b = await body(name, lang);
   const main = `<article class="post">
-<header class="post-head"><p class="eyebrow">~/setup</p><h1>Setup</h1></header>
+<header class="post-head"><p class="eyebrow">~/${name}</p><h1>${title}</h1></header>
 ${b.html.split(/(?=<h2 )/).map((part, i) => {
   if (i === 0) return `<div class="prose">\n${part}</div>`;
-  // each section in its own terminal window, like the home page
   const [, id, h2, rest] = part.match(/^(?:<h2 id="([^"]+)">)([\s\S]*?<\/h2>)([\s\S]*)$/);
-  return `<h2 id="${id}">${h2}\n${term(`cat ~/setup/${id}`, rest.trim(), "term-prose")}`;
+  return `<h2 id="${id}">${h2}\n${term(`cat ~/${name}/${id}`, rest.trim(), "term-prose")}`;
 }).join("\n")}
 </article>`;
-  return page({ lang, path: `${prefix(lang)}/setup/`, title: "Setup", description: s.setupDescription, main });
+  return page({ lang, path: `${prefix(lang)}/${name}/`, title, description, main });
 }
 
 const rss = (lang) => `<?xml version="1.0" encoding="UTF-8"?>
@@ -312,8 +312,9 @@ for (const lang of LANGS) {
   await write(`${p0}/`, home(lang));
   await write(`${p0}/publications/`, archive(lang));
   await write(`${p0}/feed.xml`, rss(lang));
-  await write(`${p0}/setup/`, await setup(lang));
-  urls.push(`${p0}/`, `${p0}/publications/`, `${p0}/setup/`);
+  await write(`${p0}/setup/`, await sectionPage("setup", lang, "Setup", t[lang].setupDescription));
+  await write(`${p0}/story/`, await sectionPage("story", lang, t[lang].nav.story, t[lang].storyDescription));
+  urls.push(`${p0}/`, `${p0}/publications/`, `${p0}/setup/`, `${p0}/story/`);
   for (const p of publications) {
     await write(pubUrl(p, lang), p.kind === "research" ? advisory(p, lang) : await article(p, lang));
     urls.push(pubUrl(p, lang));
