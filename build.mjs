@@ -65,7 +65,7 @@ function body(slug, lang) {
   return null;
 }
 
-function page({ lang, path, title, description, main, type = "website" }) {
+function page({ lang, path, title, description, main, type = "website", image = `${site.url}/og-image.jpg` }) {
   const s = t[lang];
   const other = lang === "en" ? "fr" : "en";
   const otherPath = prefix(other) + path.slice(prefix(lang).length);
@@ -86,7 +86,11 @@ function page({ lang, path, title, description, main, type = "website" }) {
 <meta property="og:title" content="${esc(title || site.name)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${site.url}${path}">
-<meta property="og:image" content="${site.url}/og-image.jpg">
+<meta property="og:image" content="${image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title || site.name)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${image}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
@@ -224,7 +228,8 @@ ${toc}
 ${b ? `<div class="prose"${b.lang !== lang ? ` lang="${b.lang}"` : ""}>\n${b.html}</div>` : `<p>${esc(pick(p.description, lang))}</p>`}
 </article>
 <p><a href="${prefix(lang)}/">${s.back}</a></p>`;
-  return page({ lang, path: pubUrl(p, lang), title: pick(p.title, lang), description: pick(p.description, lang), main, type: "article" });
+  const image = p.cover ? `${site.url}${p.cover}` : undefined;
+  return page({ lang, path: pubUrl(p, lang), title: pick(p.title, lang), description: pick(p.description, lang), main, type: "article", image });
 }
 
 function advisory(p, lang) {

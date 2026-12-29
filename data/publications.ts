@@ -45,6 +45,7 @@ export interface Publication {
   placeholder?: boolean; // marks template content until real research is published
   advisory?: Advisory; // CVE data, for research entries that have one
   related?: string[]; // slugs of linked entries (advisory <-> write-up)
+  cover?: string; // share image for X, LinkedIn, Discord (1200x630), path under static/
 }
 
 export const publications: Publication[] = [
@@ -138,6 +139,7 @@ export const publications: Publication[] = [
   },
   {
     slug: "sudo-sssd-cve-2026-155918",
+    cover: "/images/articles/sudo-sssd-cve-2026-155918/cover.jpg",
     title: {
       en: "CVE-2026-155918: freeze sudo, lose the rules",
       fr: "CVE-2026-155918 : geler sudo, perdre les règles",
