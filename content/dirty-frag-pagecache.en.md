@@ -151,7 +151,7 @@ static int xfrm_input(struct sk_buff *skb, ...)
 }
 ```
 
-> **Why four subsystems?** Because XFRM, RxRPC and TCP ULP each have their own packet processing path, written by different teams. Each one reimplemented its own in-place decryption logic. Each one forgot the same check. This is not an isolated bug: it is a missing pattern.
+> **Why the same bug in several places?** Because XFRM, RxRPC and TCP ULP each have their own packet processing path, written by different teams. Each one reimplemented in-place decryption, and each one forgot the same check. So it isn't one isolated bug, it's a check that is missing everywhere.
 
 ## CVE-2026-43284: dirty frag, XFRM / ESP-in-UDP path
 

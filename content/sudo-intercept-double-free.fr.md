@@ -10,14 +10,14 @@ Par défaut, sudo vérifie la commande demandée, la lance, et c'est tout. Si ce
 
 Depuis la 1.9.8, deux options changent ça. `log_subcmds` journalise chaque programme lancé par la commande, et le tag `INTERCEPT` va plus loin : chacun de ces programmes doit aussi être autorisé par sudoers. sudo a deux façons de faire :
 
-- dso :: sudo précharge une petite bibliothèque, `sudo_intercept.so`, dans la commande. Elle intercepte `execve()` et demande la permission au front end via un socket dont le numéro est dans `SUDO_INTERCEPT_FD`.
+- dso :: sudo précharge une petite bibliothèque, `sudo_intercept.so`, dans la commande. Elle intercepte `execve()` et demande la permission au front-end via un socket dont le numéro est dans `SUDO_INTERCEPT_FD`.
 - trace :: sudo surveille la commande avec `ptrace` et seccomp, et l'arrête à chaque `execve()`. Linux uniquement.
 
-> Sous Linux, `trace` est le mode par défaut quand il est disponible, donc il faut régler `intercept_type=dso` soi-même pour utiliser la bibliothèque. Sous FreeBSD et les autres systèmes, il n'y a pas de back end ptrace : **dso est la seule option**, et c'est ce qu'on obtient dès qu'on active `log_subcmds` ou `INTERCEPT`.
+> Sous Linux, `trace` est le mode par défaut quand il est disponible, donc il faut régler `intercept_type=dso` soi-même pour utiliser la bibliothèque. Sous FreeBSD et les autres systèmes, il n'y a pas de backend ptrace : **dso est la seule option**, et c'est ce qu'on obtient dès qu'on active `log_subcmds` ou `INTERCEPT`.
 
 ## Une closure, deux propriétaires
 
-Les deux back ends gardent l'état d'une conversation dans une `struct intercept_closure` : le socket, un buffer de lecture, la commande en cours de vérification, ses arguments et son environnement. La première est créée par `intercept_setup()`, et le code d'exécution la range dans `ec->intercept` :
+Les deux backends gardent l'état d'une conversation dans une `struct intercept_closure` : le socket, un buffer de lecture, la commande en cours de vérification, ses arguments et son environnement. La première est créée par `intercept_setup()`, et le code d'exécution la range dans `ec->intercept` :
 
 *src/exec_pty.c (pareil dans exec_nopty.c)*
 
@@ -55,7 +55,7 @@ if (accept_closure != NULL) {
 }
 ```
 
-Lisez les deux commentaires, puis regardez les conditions. Le code ne vérifie pas quel back end est utilisé. Il devine : si `accept_closure` est renseignée, ce doit être dso ; sinon, si `ec->intercept` l'est, ce doit être ptrace.
+Lisez les deux commentaires, puis regardez les conditions. Le code ne vérifie pas quel backend est utilisé. Il devine : si `accept_closure` est renseignée, ce doit être dso ; sinon, si `ec->intercept` l'est, ce doit être ptrace.
 
 Imaginez maintenant le mode dso, où le tout premier échange échoue, avant la fin du bonjour. La closure a été libérée par `intercept_connection_close()`. `accept_closure` n'a jamais été renseignée, puisqu'on n'est jamais allé aussi loin. Mais `ec->intercept` pointe toujours vers la mémoire libérée. La devinette tombe donc à côté, et sudo exécute la branche ptrace :
 
@@ -68,7 +68,7 @@ Cette branche a été ajoutée en mars 2023 par `c61306e58`, « Plug a memory le
 
 Il suffit que le premier échange échoue. J'ai trouvé deux façons simples.
 
-**Un binaire statique.** Un programme lié statiquement ne charge jamais `sudo_intercept.so`, donc il ne dit jamais bonjour. Quand il se termine, le front end lit EOF sur le socket, le premier échange échoue, et la closure est libérée. N'importe quel binaire statique autorisé par une règle fait l'affaire, même inoffensif :
+**Un binaire statique.** Un programme lié statiquement ne charge jamais `sudo_intercept.so`, donc il ne dit jamais bonjour. Quand il se termine, le front-end lit EOF sur le socket, le premier échange échoue, et la closure est libérée. N'importe quel binaire statique autorisé par une règle fait l'affaire, même inoffensif :
 
 *sudoers*
 
@@ -86,7 +86,7 @@ free(): double free detected in tcache 2
 Aborted (core dumped)
 ```
 
-**Une commande qui parle trop tôt.** La commande peut aussi écrire n'importe quoi sur `SUDO_INTERCEPT_FD`. Quatre octets `0xff` suffisent : le front end les lit comme une longueur de message de 4 Go, la refuse, et libère la closure tout de suite. Le plus intéressant, c'est que la commande continue de tourner, et qu'elle n'a pas besoin d'être root :
+**Une commande qui parle trop tôt.** La commande peut aussi écrire n'importe quoi sur `SUDO_INTERCEPT_FD`. Quatre octets `0xff` suffisent : le front-end les lit comme une longueur de message de 4 Go, la refuse, et libère la closure tout de suite. Le plus intéressant, c'est que la commande continue de tourner, et qu'elle n'a pas besoin d'être root :
 
 *sudoers*
 
@@ -105,7 +105,7 @@ free(): double free detected in tcache 2
 Aborted (core dumped)
 ```
 
-Un processus qui tourne en `bob` décide donc du moment d'un `free()` dans le front end root, et le pointeur pendant reste là jusqu'à la fin de la commande. La première fois que j'ai vu ça, j'ai cru tenir quelque chose de bien plus gros.
+Un processus qui tourne en `bob` décide donc du moment d'un `free()` dans le front-end root, et le pointeur pendant reste là jusqu'à la fin de la commande. La première fois que j'ai vu ça, j'ai cru tenir quelque chose de bien plus gros.
 
 Sous Linux, la glibc repère le second `free()` et tue le processus. On perd au passage le vrai code de sortie (sudo renvoie 134), et avec `log_exit_status` la ligne `EXIT=` n'arrive jamais dans les logs. Sous FreeBSD, jemalloc ne dit rien : tout a l'air normal et sort avec 0. Activez le junk filling de jemalloc, et le nettoyage lit des pointeurs poubelle dans la closure libérée et fait un segfault : il lit donc bien de la mémoire libérée.
 
@@ -113,7 +113,7 @@ Sous Linux, la glibc repère le second `free()` et tue le processus. On perd au 
 
 C'est sur cette question que j'ai passé le plus de temps. Pour qu'un use-after-free devienne quelque chose de plus méchant, la mémoire libérée doit être redistribuée, entre le premier free et le nettoyage, à une allocation dont on contrôle le contenu. Le nettoyage libérerait alors des pointeurs de notre choix.
 
-La closure fait 192 octets. J'ai suivi chaque allocation du front end entre les deux free, sous gdb sous Linux et avec DTrace sous FreeBSD, dans toutes les configurations auxquelles j'ai pensé : `log_subcmds` seul, I/O logging, `use_pty`, logs compressés, serveur de logs distant. Le résultat a toujours été le même : le bloc libéré n'est jamais réutilisé. Le front end passe surtout son temps à attendre la commande, et rien de ce qu'il alloue entre-temps n'a la bonne taille avec un contenu contrôlé par la commande.
+La closure fait 192 octets. J'ai suivi chaque allocation du front-end entre les deux free, sous gdb sous Linux et avec DTrace sous FreeBSD, dans toutes les configurations auxquelles j'ai pensé : `log_subcmds` seul, I/O logging, `use_pty`, logs compressés, serveur de logs distant. Le résultat a toujours été le même : le bloc libéré n'est jamais réutilisé. Le front-end passe surtout son temps à attendre la commande, et rien de ce qu'il alloue entre-temps n'a la bonne taille avec un contenu contrôlé par la commande.
 
 Et comme personne ne réutilise la mémoire, les champs que lit le nettoyage sont ceux que le premier reset a déjà remis à zéro (`NULL`, `-1`). Le second reset ne fait rien, et le second `free()` est attrapé par la glibc. Sous Linux, on obtient un crash propre, pas une corruption contrôlée.
 
@@ -121,7 +121,7 @@ Et comme personne ne réutilise la mémoire, les champs que lit le nettoyage son
 
 ## Le correctif
 
-Dans mon rapport, je proposais de vérifier le back end dans le nettoyage. Todd a choisi ce qu'il appelle l'approche ceinture et bretelles, et a corrigé trois endroits d'un coup :
+Dans mon rapport, je proposais de vérifier le backend dans le nettoyage. Todd a choisi ce qu'il appelle l'approche ceinture et bretelles, et a corrigé trois endroits d'un coup :
 
 *508b5673d - intercept_cleanup(), après le correctif*
 
@@ -142,7 +142,7 @@ if (ISSET(ec->details->flags, CD_USE_PTRACE)) {
 ec->intercept = NULL;
 ```
 
-- le nettoyage arrête de deviner et vérifie quel back end tourne vraiment ;
+- le nettoyage arrête de deviner et vérifie quel backend tourne vraiment ;
 - ec->intercept est toujours remis à zéro, quoi qu'il arrive ;
 - intercept_connection_close() remet accept_closure à zéro quand elle libère cette closure.
 

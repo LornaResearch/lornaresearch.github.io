@@ -6,7 +6,7 @@ Un Asus ROG Flow X13 sous Arch Linux. Il fait le travail, à un détail près : 
 
 ## Le terminal
 
-Kitty, Fish, Zellij pour les sessions, Helix pour éditer et Yazi pour naviguer dans les fichiers. Pendant une mission, chaque commande est loguée automatiquement. Tout est dans [my-env-dotfiles](https://github.com/0xbbuddha/my-env-dotfiles).
+Kitty, Fish, Zellij pour les sessions, Helix pour éditer et Yazi pour naviguer dans les fichiers. Pendant une mission, chaque commande est enregistrée automatiquement. Tout est dans [my-env-dotfiles](https://github.com/0xbbuddha/my-env-dotfiles).
 
 ## Le bureau
 

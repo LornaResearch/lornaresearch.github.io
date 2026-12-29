@@ -1,10 +1,10 @@
-La plupart de ce que je publie ici, c'est la réécriture du PoC de quelqu'un d'autre dans un langage pour lequel il n'a pas été écrit. Celui-ci est différent. Il n'y a pas de CVE derrière, ni de writeup existant que je porte : je voulais savoir si la technique du « cross-cache » fonctionne encore face à `CONFIG_RANDOM_KMALLOC_CACHES`, une mitigation conçue précisément pour tuer la primitive de spray dont le cross-cache dépend. Le seul moyen de le savoir vraiment, c'était de compiler un noyau avec l'option activée, d'écrire un module vulnérable, et d'essayer. Voilà donc ce qu'est cet article : un vrai lab, un vrai bug, un vrai noyau compilé depuis les sources, et un driver d'exploit écrit en Go sans cgo, parce qu'un exploit noyau écrit en Go reste quelque chose que je vois trop rarement pour résister.
+La plupart de ce que je publie ici, c'est la réécriture du PoC de quelqu'un d'autre dans un langage pour lequel il n'a pas été écrit. Celui-ci est différent. Il n'y a pas de CVE derrière, ni de writeup existant que je porte : je voulais savoir si la technique du « cross-cache » fonctionne encore face à `CONFIG_RANDOM_KMALLOC_CACHES`, une mitigation conçue justement pour casser la primitive de spray dont le cross-cache dépend. Le seul moyen de le savoir vraiment, c'était de compiler un noyau avec l'option activée, d'écrire un module vulnérable, et d'essayer. Cet article raconte donc un lab : un noyau compilé depuis les sources, un module vulnérable écrit pour l'occasion, et un exploit en Go, sans cgo. Le Go, c'est parce que je vois rarement des exploits noyau écrits dans ce langage et que j'avais envie d'essayer.
 
-Tout ce qui suit a tourné dans un vrai invité QEMU, sur une vraie build de Linux 6.12.95. Quand quelque chose n'a pas marché du premier coup, je l'ai gardé, parce que la raison de l'échec est plus intéressante que le correctif.
+Tout ce qui suit a tourné dans une VM QEMU, sur un Linux 6.12.95 que j'ai compilé moi-même. Quand quelque chose n'a pas marché du premier coup, je l'ai gardé, parce que la raison de l'échec est plus intéressante que le correctif.
 
 ## La mitigation
 
-L'exploitation classique de SLUB repose sur une hypothèse : deux appels à `kmalloc()` qui demandent la même taille atterrissent dans le même cache. On libère un objet vulnérable, on spraye un autre type d'objet de même taille, et avec de bonnes chances on récupère la mémoire libérée, entièrement contrôlée par l'attaquant, sous la forme du nouveau type. C'est la base de presque tous les writeups d'UAF publics que vous avez lus.
+L'exploitation classique de SLUB repose sur une hypothèse : deux appels à `kmalloc()` qui demandent la même taille atterrissent dans le même cache. On libère un objet vulnérable, on spraye un autre type d'objet de même taille, et avec de bonnes chances on récupère la mémoire libérée, entièrement contrôlée par l'attaquant, sous la forme du nouveau type. C'est la base de presque tous les writeups d'UAF publics.
 
 `CONFIG_RANDOM_KMALLOC_CACHES` casse volontairement cette hypothèse. Au lieu d'un seul cache `kmalloc-512`, le noyau en maintient seize, et celui dans lequel tombe un site d'appel donné est déterminé en hachant l'*adresse de retour* de l'appelant avec une graine aléatoire tirée au démarrage :
 
@@ -43,11 +43,11 @@ static int __init init_msg_buckets(void)
 
 `msg_msg` a désormais son propre jeu de buckets dédié, marqué `SLAB_ACCOUNT` et créé via `kmem_buckets_create()`, entièrement séparé des caches kmalloc généraux. Ce n'est pas un hasard : `msg_msg` a été durci précisément *parce qu'il* était si populaire. Je l'ai découvert en cherchant dans les sources les autres appelants de `kmem_buckets_create()` avant d'écrire la moindre ligne d'exploit, et ça m'a évité de passer un après-midi à me demander pourquoi ma primitive de spray préférée refusait de coopérer. (L'autre appelant, pour info, c'est `memdup_user()`, la fonction générique de copie de buffer utilisateur qu'emploie une longue liste de syscalls. Celui-là m'a davantage surpris.)
 
-Aucun des deux ne vient à bout du cross-cache, cependant. Tous deux opèrent entièrement dans la couche des caches SLUB. Sous chaque cache, on retrouve le même allocateur de pages, l'allocateur buddy, et l'allocateur buddy n'a aucune notion du cache auquel une page appartenait.
+Mais aucun des deux n'arrête le cross-cache, parce que tous deux agissent uniquement au niveau des caches SLUB. Sous chaque cache, on retrouve le même allocateur de pages, l'allocateur buddy, et l'allocateur buddy n'a aucune notion du cache auquel une page appartenait.
 
 ## Le lab
 
-Je l'ai construit au lieu de le décrire, parce que « est-ce que ça marche encore ? » est une question empirique. La configuration complète :
+Plutôt que de raisonner sur le papier, j'ai monté le lab, parce que « est-ce que ça marche encore ? » ne se règle qu'en essayant. La configuration complète :
 
 ```text
 Linux 6.12.95, defconfig + :
@@ -57,7 +57,7 @@ Linux 6.12.95, defconfig + :
   CONFIG_SYSVIPC=y
 ```
 
-compilé depuis une archive stock de kernel.org, démarré dans QEMU avec `-enable-kvm`, un initramfs busybox lié statiquement, et un périphérique caractère volontairement vulnérable que j'ai écrit pour cet article. Le module est petit exprès : tout le bug tient dans une ligne manquante.
+compilé depuis une archive officielle de kernel.org, démarré dans QEMU avec `-enable-kvm`, un initramfs busybox lié statiquement, et un périphérique caractère volontairement vulnérable que j'ai écrit pour cet article. Le module est petit exprès : tout le bug tient dans une ligne manquante.
 
 ```c
 #define MAX_NOTES 4096
@@ -75,7 +75,7 @@ case NOTE_FREE:
 
 `ALLOC`/`EDIT`/`READ`/`FREE` via `ioctl()`, un objet de 512 octets pour tomber proprement dans la classe de taille `kmalloc-512`, et un `FREE` qui oublie de remettre l'emplacement à zéro. Un UAF de manuel, rien d'astucieux dans le bug lui-même : tout l'intérêt est dans ce qu'il faut faire *après* l'avoir trouvé.
 
-## Première tentative : erreur sur le fonctionnement réel des libérations
+## Première tentative : je me trompais sur le fonctionnement des libérations
 
 Mon premier plan, c'était la version « précise » du cross-cache que décrivent la plupart des writeups : libérer une série d'objets leurres pour épuiser les slabs partiels mis en cache par SLUB, puis libérer l'objet cible *en dernier*, pour garantir que c'est lui qui part directement à l'allocateur buddy. `mm/slub.c` semblait me donner raison :
 
@@ -87,11 +87,11 @@ if (!new.inuse && n->nr_partial >= s->min_partial) {
 }
 ```
 
-avec `min_partial` qui, pour un cache de 512 octets, se calcule comme `max(5, ilog2(512)/2) = 5`. Donc : libérer plus de `5 * 8 = 40` objets (8 objets par page à cette taille), garder la cible pour la fin, et sa page devait être celle qui est jetée. J'ai écrit exactement ça, je l'ai lancé, et je n'ai rien obtenu : la mémoire de la note n'a jamais réapparu réutilisée par quoi que ce soit.
+avec `min_partial` qui, pour un cache de 512 octets, se calcule comme `max(5, ilog2(512)/2) = 5`. Donc : libérer plus de `5 * 8 = 40` objets (8 objets par page à cette taille), garder la cible pour la fin, et sa page devait être celle qui est jetée. J'ai écrit exactement ça, je l'ai lancé, et je n'ai rien obtenu : la mémoire de la note n'a jamais été réutilisée par quoi que ce soit.
 
 Le bug était dans mon modèle mental, pas dans le code. Ce test d'éviction se trouve dans le *slow path*, et il ne s'exécute que lorsqu'une libération désactive un slab qui n'est pas celui actuellement actif sur le CPU. Une libération sur le même CPU et le même slab pousse simplement l'objet sur une freelist par CPU, sans verrou, et retourne : pas de comptabilité, pas de test d'éviction, rien de visible de l'extérieur. Et même le slow path ne va pas directement dans la liste au niveau du nœud sur laquelle je raisonnais : avec `CONFIG_SLUB_CPU_PARTIAL` activé, les slabs fraîchement vidés atterrissent d'abord sur une liste partielle *par CPU*, et ne sont vidés vers le nœud (où `min_partial` est enfin vérifié) que lorsque cette liste par CPU déborde. Il n'existe aucun appel à `free()` dont l'ordre permettrait, depuis l'espace utilisateur, de déterminer l'éviction. Je l'ai confirmé en relevant `/proc/slabinfo` autour de chaque étape : libérer mon objet cible soigneusement ordonné n'a rien changé au nombre de slabs suivis par le cache, deux fois de suite, et c'est ce qui m'a poussé à aller lire `__slab_free`/`unfreeze_partials`.
 
-## Ce qui marche vraiment : submerger
+## Ce qui marche : noyer le cache sous le volume
 
 La solution a été d'arrêter de viser un objet précis. On libère un lot assez gros pour que la liste partielle par CPU déborde et se vide *à répétition* pendant la boucle, ce qui garantit qu'une part significative du lot passe quelque part dans l'allocateur buddy. Ensuite on spraye, et on scanne tout le lot pour trouver l'emplacement qui a été réutilisé, au lieu de tout miser sur l'emplacement zéro :
 
@@ -161,11 +161,11 @@ for i := 0; i < fill; i++ {
 ![Schéma montrant le bucket 0 kmalloc-512 de la note et le bucket 3 kmalloc-rnd-03-512 de la clé comme deux caches SLUB séparés qui ne se rejoignent qu'au niveau de l'allocateur buddy partagé](/images/articles/cross-cache-vs-random-kmalloc-caches/cross-cache-buckets.svg)
 *La note vivait dans le bucket 0 (le « kmalloc-512 » simple), la clé qui récupère la mémoire dans le bucket 3 (« kmalloc-rnd-03-512 ») : deux caches différents. La seule chose qu'ils partagent, c'est l'allocateur buddy en dessous.*
 
-`slabinfo` confirme que les deux objets n'ont jamais été dans le même cache : les notes ont rempli `kmalloc-512` (bucket 0), et les clés ont fait passer `kmalloc-rnd-03-512` (bucket 3) d'une poignée de slabs à 2516. Les caches kmalloc randomisés ont fait exactement ce qu'on attend d'eux : un spray dans le même cache aurait échoué net contre cette cible. Le cross-cache s'en moque, parce qu'il n'a jamais joué à ce jeu-là. `reclaimedIdx` n'est pas stable d'un run à l'autre (j'ai vu 1, 4, 11 et 12 selon les démarrages, ce qui est exactement ce qu'on attend de « une partie d'un gros lot passe dans l'allocateur buddy »), et c'est en soi la confirmation que c'est l'allocateur buddy qui fait son travail d'allocateur buddy, et pas un coup de chance lié à un emplacement précis.
+`slabinfo` confirme que les deux objets n'ont jamais été dans le même cache : les notes ont rempli `kmalloc-512` (bucket 0), et les clés ont fait passer `kmalloc-rnd-03-512` (bucket 3) d'une poignée de slabs à 2516. Les caches kmalloc randomisés ont fait exactement ce qu'on attend d'eux : un spray dans le même cache aurait échoué net contre cette cible. Le cross-cache s'en moque, parce qu'il n'a jamais joué à ce jeu-là. `reclaimedIdx` n'est pas stable d'un run à l'autre (j'ai vu 1, 4, 11 et 12 selon les démarrages, ce qui est exactement ce qu'on attend de « une partie d'un gros lot passe dans l'allocateur buddy »), ce qui confirme que c'est bien l'allocateur buddy qui redistribue les pages, et pas un coup de chance sur un emplacement précis.
 
 ## De la confusion de types à une primitive de lecture
 
-Confirmer l'aliasing, c'est bien ; s'en servir, c'est le but. `user_key_payload` stocke sa longueur dans un simple champ `u16`, considéré comme fiable, et `user_read()` ne le remet pas en question :
+Confirmer l'aliasing ne suffit pas, il faut maintenant s'en servir. `user_key_payload` stocke sa longueur dans un simple champ `u16`, considéré comme fiable, et `user_read()` ne le remet pas en question :
 
 ```c
 long user_read(const struct key *key, char *buffer, size_t buflen)
@@ -221,7 +221,7 @@ En scannant cette surlecture à la recherche de tout ce qui ressemble à un poin
 
 (Les symboles ont été résolus avec `/proc/kallsyms` uniquement pour cet article. C'est un oracle de lab, pas quelque chose dont dispose un attaquant non privilégié. En pratique, on identifierait la structure par sa distance de répétition de 0x100 octets, et on retrouverait le slide KASLR à partir des offsets statiques connus des symboles qui apparaissent, comme ici, mais sans le raccourci.)
 
-Le motif prend tout son sens quand on se rappelle ce qui est réellement adjacent : chacune des 20000 clés sprayées a sa propre `struct key`, et chaque `struct key` porte les *trois mêmes* pointeurs statiques (`key->user`, `key->type` et `key->domain_tag`), posés par `key_alloc()`. Lisez assez loin après un payload et vous tombez directement sur les champs fixes des voisins, tous les 256 octets, réglé comme une horloge. `root_key_user`, `key_type_user` et `default_domain_tag` sont tous des symboles noyau ordinaires, avec des offsets fixes dans `vmlinux`. Soustrayez l'un d'eux à son adresse fuitée à l'exécution, et vous avez le slide KASLR : l'entrée dont chaque étape suivante d'un vrai exploit a besoin (localiser `modprobe_path`, `init_cred`, un gadget ROP, peu importe la suite) et qui lui manquait jusque-là.
+Le motif prend tout son sens quand on se rappelle ce qui est réellement adjacent : chacune des 20000 clés sprayées a sa propre `struct key`, et chaque `struct key` porte les *trois mêmes* pointeurs statiques (`key->user`, `key->type` et `key->domain_tag`), posés par `key_alloc()`. En lisant assez loin après un payload, on tombe directement sur les champs fixes des voisins, tous les 256 octets, avec une régularité parfaite. `root_key_user`, `key_type_user` et `default_domain_tag` sont tous des symboles noyau ordinaires, avec des offsets fixes dans `vmlinux`. En soustrayant l'offset connu de l'un d'eux à son adresse fuitée, on obtient le slide KASLR. C'est ce qui manquait jusque-là, et toutes les étapes suivantes d'un exploit complet en ont besoin (localiser `modprobe_path`, `init_cred`, un gadget ROP, selon la suite).
 
 ## Détourner le callback RCU en attente
 
@@ -242,9 +242,9 @@ void user_revoke(struct key *key)
 }
 ```
 
-`keyctl(KEYCTL_REVOKE)` l'appelle directement. Mon premier réflexe (corrompre `rcu.func` *avant* la révocation pour que `call_rcu` mette notre valeur en file) est faux, et je tiens à expliquer pourquoi, parce que c'est le genre d'erreur qui a l'air juste tant qu'on ne la trace pas : `call_rcu(&upayload->rcu, user_free_payload_rcu)` écrit lui-même le *bon* pointeur de fonction dans `rcu.func`, au moment de mettre le callback en file. Corrompez-le avant, et la révocation écrase simplement votre corruption avec la vraie adresse.
+`keyctl(KEYCTL_REVOKE)` l'appelle directement. Mon premier réflexe (corrompre `rcu.func` *avant* la révocation pour que `call_rcu` mette notre valeur en file) est faux. L'erreur mérite d'être expliquée, parce qu'elle a l'air juste tant qu'on ne trace pas le code : `call_rcu(&upayload->rcu, user_free_payload_rcu)` écrit lui-même le *bon* pointeur de fonction dans `rcu.func`, au moment de mettre le callback en file. Si on le corrompt avant, la révocation écrase simplement la corruption avec la vraie adresse.
 
-La vraie fenêtre se situe *après* cette écriture : `call_rcu` ne fait que mettre le callback en file, il ne l'exécute pas. Il y a un vrai délai entre « le bon pointeur de fonction se trouve maintenant dans `rcu.func`, callback en file » et « la période de grâce s'écoule et le cœur RCU appelle `head->func(head)` ». Pendant tout ce temps, notre pointeur de note pointe toujours dans cette mémoire précise. Gagnez cette fenêtre, et c'est la seconde écriture que le noyau utilise réellement :
+La vraie fenêtre se situe *après* cette écriture : `call_rcu` ne fait que mettre le callback en file, il ne l'exécute pas. Il y a un vrai délai entre « le bon pointeur de fonction se trouve maintenant dans `rcu.func`, callback en file » et « la période de grâce s'écoule et le cœur RCU appelle `head->func(head)` ». Pendant tout ce temps, notre pointeur de note pointe toujours dans cette mémoire précise. Si on écrit pendant cette fenêtre, c'est notre valeur que le noyau finira par appeler :
 
 ```go
 badTarget := leakBase + 0x10000000 // leaked text pointer + 256MB: canonical, unmapped
@@ -280,7 +280,7 @@ must(nb.edit(uint32(reclaimedIdx), 0, funcBytes)) // data[0:8] == chunk+8 == rcu
 
 `RIP: 0010:0xffffffff9dbc4b80` : exactement `badTarget`, octet pour octet. La call trace montre précisément le chemin attendu : c'est `rcu_core`, exécuté dans `handle_softirqs` depuis l'interruption du timer, qui a réellement exécuté `head->func(head)`. `RDI` contient `ffff8ebc42244000`, l'argument `head`, c'est-à-dire l'adresse vivante du chunk que nous aliasons depuis le début, que le noyau nous tend lui-même en argument de fonction.
 
-Je tiens à être précis sur ce que ça prouve et ne prouve pas. C'est un crash, pas un shell root : j'ai choisi `badTarget` exprès pour tomber sur de la mémoire non mappée, afin que la faute soit sans ambiguïté, plutôt que de viser une vraie fonction et de risquer une corruption silencieuse et difficile à diagnostiquer si mon calcul d'offset était faux d'un octet. Mais un fetch d'instruction qui fait faute *exactement* à la valeur que j'ai calculée, entièrement à partir d'une fuite produite par ce même exploit, sans adresse codée en dur et sans `kallsyms` dans le calcul, c'est ce qu'il faut réellement prouver : cette primitive donne le contrôle total du pointeur d'instruction. La diriger vers `prepare_kernel_cred` et `commit_creds` plutôt que vers une adresse volontairement invalide relève de l'ingénierie de payload (choisir des gadgets compatibles avec la forme d'appel `func(head)` à un seul argument), pas d'une nouvelle question de recherche. C'est une vraie prochaine étape. Ce n'est pas le même genre d'inconnue que « le cross-cache fonctionne-t-il encore face à cette mitigation ? », qui est la question à laquelle cet article voulait répondre.
+Il faut être clair sur ce que ça prouve. C'est un crash, pas un shell root : j'ai choisi `badTarget` exprès pour tomber sur de la mémoire non mappée, afin que la faute soit sans ambiguïté, plutôt que de viser une vraie fonction et de risquer une corruption silencieuse et difficile à diagnostiquer si mon calcul d'offset était faux d'un octet. Mais un fetch d'instruction qui fait faute *exactement* à la valeur que j'ai calculée, entièrement à partir d'une fuite produite par ce même exploit, sans adresse codée en dur et sans `kallsyms` dans le calcul, c'est ce qu'il faut réellement prouver : cette primitive donne le contrôle total du pointeur d'instruction. La diriger vers `prepare_kernel_cred` et `commit_creds` plutôt que vers une adresse volontairement invalide relève de l'ingénierie de payload (choisir des gadgets compatibles avec la forme d'appel `func(head)` à un seul argument), pas d'une nouvelle question de recherche. C'est une vraie prochaine étape, mais ce n'était pas la question de cet article, qui était : « le cross-cache fonctionne-t-il encore face à cette mitigation ? »
 
 ## Écrire le driver en Go
 
@@ -304,10 +304,10 @@ var noteEdit = ioc(iocWrite, unsafe.Sizeof(noteReq{}), noteIocMagic, 2)
 Rien de tout ça n'a nécessité cgo. Un binaire Go lié statiquement, embarqué directement dans l'initramfs à côté du module, a piloté toute la chaîne (`ioctl`, `add_key`, `keyctl`, `/proc/slabinfo`, `/proc/kallsyms`) avec rien d'autre que `golang.org/x/sys/unix` et `unsafe.Pointer`.
 
 ![Pipeline de l'exploit : déclenchement de l'UAF, vidage des notes vers l'allocateur buddy, spray de clés, confirmation de la confusion de types, corruption de datalen pour une fuite KASLR, puis détournement du callback RCU en attente pour contrôler RIP](/images/articles/cross-cache-vs-random-kmalloc-caches/cross-cache-pipeline.svg)
-*Tout ce qui figure dans ce schéma a tourné, dans cet ordre, dans un vrai invité QEMU.*
+**Tout ce qui figure dans ce schéma a tourné, dans cet ordre, dans la VM QEMU.*
 
 ## Là où ça s'arrête
 
-Tout ce qui précède est un résultat réel obtenu dans ce lab précis, et non une description de ce qui devrait théoriquement se passer, jusqu'à un kernel panic avec une valeur calculée par l'attaquant dans `RIP`. Ce que je n'ai pas poursuivi dans cette session, c'est le dernier kilomètre : remplacer `badTarget` par un vrai payload et obtenir un shell root. `func(head)` est un appel unique à un seul argument, et `head` est une adresse du tas plutôt qu'une structure de credentials. Passer de « RIP contrôlé » à `commit_creds(prepare_kernel_cred(0))` demande donc un gadget qui corresponde exactement à cette forme d'appel : un pivot de pile, ou une courte routine noyau existante qui enchaîne les deux appels à votre place. C'est de la chasse aux gadgets sur cette build précise, plus une question de recherche, et c'est une vraie prochaine étape, simplement une que je préfère faire correctement plutôt que de la bâcler dans cet article avec une sortie de terminal truquée.
+Tout ce qui précède a réellement tourné dans ce lab, jusqu'au kernel panic avec une valeur calculée par l'attaquant dans `RIP`. Ce que je n'ai pas fait, c'est la dernière étape : remplacer `badTarget` par un vrai payload et obtenir un shell root. `func(head)` est un appel unique à un seul argument, et `head` est une adresse du tas plutôt qu'une structure de credentials. Passer de « RIP contrôlé » à `commit_creds(prepare_kernel_cred(0))` demande donc un gadget qui corresponde exactement à cette forme d'appel : un pivot de pile, ou une courte routine noyau existante qui enchaîne les deux appels à votre place. C'est de la chasse aux gadgets sur ce noyau précis, pas une question de recherche, et je préfère la faire correctement plus tard que la bâcler ici avec une sortie de terminal truquée.
 
-Ce que ce lab règle, en revanche, c'est la question de départ : `CONFIG_RANDOM_KMALLOC_CACHES` est un mur réellement efficace contre la version paresseuse du heap spraying, et il n'a pas besoin de l'être davantage, parce que le mur n'a jamais été au niveau où opèrent les attaques cross-cache. La technique ne bat pas la randomisation. Elle n'a simplement jamais besoin de la regarder. Et une fois de l'autre côté, la même astuce qui vous a donné la lecture vous donne aussi le pointeur d'instruction.
+Ce que ce lab règle, en revanche, c'est la question de départ : `CONFIG_RANDOM_KMALLOC_CACHES` est efficace contre le heap spraying classique, dans un même cache. Mais la protection se situe au niveau des caches, et le cross-cache passe en dessous, par l'allocateur buddy : il ne contourne pas la randomisation, il ne la croise jamais. Et une fois la mémoire récupérée, la même confusion de types donne à la fois la lecture et le contrôle du pointeur d'instruction.

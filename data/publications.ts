@@ -102,7 +102,7 @@ export const publications: Publication[] = [
     },
     description: {
       en: "A command run under intercept or log_subcmds can skip the InterceptHello exchange and make sudo's root front end read freed memory, then free it a second time.",
-      fr: "Une commande lancée sous intercept ou log_subcmds peut sauter l'échange InterceptHello et faire relire de la mémoire libérée au front end root de sudo, puis la libérer une seconde fois.",
+      fr: "Une commande lancée sous intercept ou log_subcmds peut sauter l'échange InterceptHello et faire relire de la mémoire libérée au front-end root de sudo, puis la libérer une seconde fois.",
     },
     date: "2026-12-17",
     category: "CVE",
@@ -155,7 +155,7 @@ export const publications: Publication[] = [
     slug: "sudo-intercept-double-free",
     title: {
       en: "CVE-2026-155025: freed twice in sudo's intercept mode",
-      fr: "CVE-2026-155025 : libérée deux fois dans le mode intercept de sudo",
+      fr: "CVE-2026-155025 : une closure libérée deux fois dans le mode intercept de sudo",
     },
     description: {
       en: "Two pointers to one closure, a command that hangs up too early, and sudo's root front end reads freed memory and frees it a second time. How a 2023 memory-leak fix turned into a use-after-free.",
@@ -275,7 +275,7 @@ export const publications: Publication[] = [
     slug: "netdata-uaf-cardinality-limit",
     title: {
       en: "One STRING freed too many: an unauthenticated use-after-free in Netdata's query engine",
-      fr: "Une STRING libérée de trop : use-after-free non authentifié dans le moteur de requêtes de Netdata",
+      fr: "Un STRING libéré de trop : use-after-free non authentifié dans le moteur de requêtes de Netdata",
     },
     description: {
       en: "How a single GET request to Netdata's data API makes the JSON formatter read an already freed string, and sends pieces of the heap back to the client, pointers included.",
@@ -291,11 +291,11 @@ export const publications: Publication[] = [
     slug: "scoffldr-modern-coff-bof-loader",
     title: {
       en: "ScoffLdr: a 2026 take on COFF / BOF loading",
-      fr: "ScoffLdr : le chargement COFF / BOF version 2026",
+      fr: "ScoffLdr : un loader COFF / BOF à jour pour 2026",
     },
     description: {
       en: "CoffeeLdr and COFFLoader still do the job. ScoffLdr builds on them and updates what stays in memory for 2026: no RWX, SEC_IMAGE by default, ephemeral wipe and unmap, optional Nt* ops.",
-      fr: "CoffeeLdr et COFFLoader font toujours le travail. ScoffLdr part de là et revoit ce qui reste en mémoire, version 2026 : pas de RWX, SEC_IMAGE par défaut, effacement et unmap éphémères, opérations Nt* en option.",
+      fr: "CoffeeLdr et COFFLoader font toujours le travail. ScoffLdr part de là et revoit ce qui reste en mémoire : pas de RWX, SEC_IMAGE par défaut, effacement et démappage après exécution, opérations Nt* en option.",
     },
     date: "2026-07-24",
     category: "Technical Analysis",
@@ -346,8 +346,8 @@ export const publications: Publication[] = [
       fr: "Dirty Frag : quand le noyau Linux écrit dans ses propres fichiers",
     },
     description: {
-      en: "Five 2026 Linux LPEs, copyfail, the four dirty frag variants and pintheft, all ending with a write into the page cache of a readable file. One article for the shared primitive and each path, with detection and mitigations at the end.",
-      fr: "Cinq LPE Linux de 2026, copyfail, les quatre variantes dirty frag et pintheft, qui finissent toutes par écrire dans le page cache d'un fichier lisible. Un seul article pour le primitif commun et chaque chemin, avec la détection et les mitigations à la fin.",
+      en: "Five 2026 Linux LPEs (copyfail and the four dirty frag variants), plus pintheft, all ending with a write into the page cache of a readable file. One article for the shared primitive and each path, with detection and mitigations at the end.",
+      fr: "Cinq LPE Linux de 2026 (copyfail et les quatre variantes dirty frag), plus pintheft, qui finissent toutes par écrire dans le page cache d'un fichier lisible. Un seul article pour la primitive commune et chaque chemin, avec la détection et les mitigations à la fin.",
     },
     date: "2026-06-01",
     category: "Technical Analysis",

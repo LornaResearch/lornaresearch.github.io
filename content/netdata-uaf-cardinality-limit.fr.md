@@ -48,7 +48,7 @@ Au moment du `group_by`, ce même objet `STRING` a aussi été rangé dans l'ét
     qm->grouped_as.name = entries[pos].name;
 ```
 
-Personne ne met ce pointeur à jour ni ne reprend de référence quand le `RRDR` d'origine est libéré. Le `QUERY_TARGET`, lui, survit à la réduction. À partir de là, `qm->grouped_as.name` pointe sur une `STRING` libérée.
+Personne ne met ce pointeur à jour ni ne reprend de référence quand le `RRDR` d'origine est libéré. Le `QUERY_TARGET`, lui, survit à la réduction. À partir de là, `qm->grouped_as.name` pointe sur un `STRING` libéré.
 
 Il suffit ensuite que le client demande la sortie détaillée (`options=details`) : le formateur v2 qui construit l'arbre d'objets détaillé déréférence ce pointeur.
 
@@ -113,12 +113,12 @@ Les octets qui fuient atterrissent dans les champs `"as"`. On y trouve deux chos
 
 D'abord, des morceaux de chaînes voisines sur le tas, récupérés dans le bloc libéré : des identifiants internes au processus qui n'apparaissent nulle part dans la requête, comme des chemins `/proc/...`, des noms de services systemd ou des noms de métriques internes du framework de plugins. C'est bien de la mémoire du démon, et pas un écho de ce que j'ai envoyé.
 
-Ensuite, des pointeurs vivants. L'agent n'échappe que `"`, `\\` et les caractères de contrôle sous `0x20`, si bien que les octets de pointeurs passent. J'ai reconstruit les adresses little-endian à partir d'une réponse, puis je les ai confrontées au `/proc/<pid>/maps` d'un build équivalent : les 31 candidats sur 31 tombent dans des régions mappées, à la fois `[heap]` et `libc.so.6`. Un client non authentifié obtient donc de quoi défaire complètement l'ASLR.
+Ensuite, des pointeurs vivants. L'agent n'échappe que `"`, `\\` et les caractères de contrôle sous `0x20`, si bien que les octets de pointeurs passent. J'ai reconstruit les adresses little-endian à partir d'une réponse, puis je les ai confrontées au `/proc/<pid>/maps` d'un build équivalent : les 31 candidats sur 31 tombent dans des régions mappées, à la fois `[heap]` et `libc.so.6`. Un client non authentifié obtient donc de quoi contourner complètement l'ASLR.
 
 ![Mème Panik, Kalm, Panik. Panik : la réponse JSON contient des octets non imprimables. Kalm : c'est juste des bouts de chaînes du tas. Panik : il y a aussi des pointeurs vers [heap] et libc.](/images/articles/netdata/meme-panik.fr.webp)
 *Mon état d'esprit pendant l'analyse de la fuite.*
 
-Le déni de service reste secondaire. Sous un allocateur durci (avec pages de garde) ou sur un build sanitizer, la lecture pendante fait tomber l'agent. Sur un conteneur stock, le crash dépend de l'état du tas et n'est pas fiable, alors que la fuite, elle, se produit à chaque requête vulnérable. C'est aussi pour cette raison que VulnCheck a coté la confidentialité en Low (6.9). De mon côté, j'avais proposé un impact High sur la confidentialité.
+Le déni de service reste secondaire. Sous un allocateur durci (avec pages de garde) ou sur un build sanitizer, la lecture pendante fait tomber l'agent. Sur l'image officielle, le crash dépend de l'état du tas et n'est pas fiable, alors que la fuite, elle, se produit à chaque requête vulnérable. C'est aussi pour cette raison que VulnCheck a coté la confidentialité en Low (6.9). De mon côté, j'avais proposé un impact High sur la confidentialité.
 
 ## Le petit frère : une lecture hors bornes sur l'API v1
 
@@ -153,7 +153,7 @@ L'équipe Netdata a corrigé le problème dans la [PR #24897](https://github.com
 
 Ce bug pose surtout une question de propriété. Dès qu'un objet circule entre plusieurs sous-systèmes (ici la requête, sa réduction et son formatage), il faut pouvoir dire qui possède sa mémoire et jusqu'à quand. Ici, la réduction pensait posséder les `STRING` et les libérait, pendant que le formateur pensait pouvoir encore les lire.
 
-![Mème du petit ami distrait. Le formateur JSON se retourne vers une STRING déjà libérée, sous le regard du RRDR réduit.](/images/articles/netdata/meme-boyfriend.fr.webp)
+![Mème du petit ami distrait. Le formateur JSON se retourne vers un STRING déjà libéré, sous le regard du RRDR réduit.](/images/articles/netdata/meme-boyfriend.fr.webp)
 *Le bug entier, en une image.*
 
 ## Divulgation
@@ -174,4 +174,4 @@ J'ai suivi le processus de Netdata : un GitHub Security Advisory privé plutôt 
 
 ## Ce que je retiens
 
-Deux choses, surtout. Pour les bugs de cycle de vie, un fuzzer sous sanitizer, bien orienté vers une fonctionnalité récente et encore peu éprouvée, m'a été bien plus utile que la lecture de code. Et un impact qui paraît modeste au départ, une lecture d'un octet sur un objet libéré, peut devenir, selon le chemin par lequel il ressort, une fuite de pointeurs et une défaite de l'ASLR offertes à n'importe quel client distant.
+Deux choses, surtout. Pour les bugs de cycle de vie, un fuzzer sous sanitizer, bien orienté vers une fonctionnalité récente et encore peu éprouvée, m'a été bien plus utile que la lecture de code. Et un impact qui paraît modeste au départ, une lecture d'un octet sur un objet libéré, peut devenir, selon le chemin par lequel il ressort, une fuite de pointeurs qui permet à n'importe quel client distant de contourner l'ASLR.
