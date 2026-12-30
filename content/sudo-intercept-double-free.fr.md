@@ -17,6 +17,8 @@ Depuis la 1.9.8, deux options changent ça. `log_subcmds` journalise chaque prog
 
 ## Une closure, deux propriétaires
 
+Je l'ai trouvé en passant en revue la durée de vie des pointeurs dans le front-end root, à la recherche d'objets rangés à deux endroits à la fois : le genre où un côté libère l'objet et l'autre n'en est jamais informé. La closure d'intercept en faisait partie.
+
 Les deux backends gardent l'état d'une conversation dans une `struct intercept_closure` : le socket, un buffer de lecture, la commande en cours de vérification, ses arguments et son environnement. La première est créée par `intercept_setup()`, et le code d'exécution la range dans `ec->intercept` :
 
 *src/exec_pty.c (pareil dans exec_nopty.c)*
@@ -113,7 +115,7 @@ Sous Linux, la glibc repère le second `free()` et tue le processus. On perd au 
 
 C'est sur cette question que j'ai passé le plus de temps. Pour qu'un use-after-free devienne quelque chose de plus méchant, la mémoire libérée doit être redistribuée, entre le premier free et le nettoyage, à une allocation dont on contrôle le contenu. Le nettoyage libérerait alors des pointeurs de notre choix.
 
-La closure fait 192 octets. J'ai suivi chaque allocation du front-end entre les deux free, sous gdb sous Linux et avec DTrace sous FreeBSD, dans toutes les configurations auxquelles j'ai pensé : `log_subcmds` seul, I/O logging, `use_pty`, logs compressés, serveur de logs distant. Le résultat a toujours été le même : le bloc libéré n'est jamais réutilisé. Le front-end passe surtout son temps à attendre la commande, et rien de ce qu'il alloue entre-temps n'a la bonne taille avec un contenu contrôlé par la commande.
+La closure fait 192 octets. J'ai suivi chaque allocation du front-end entre les deux free, sous gdb sous Linux et avec DTrace sous FreeBSD, dans toutes les configurations auxquelles j'ai pensé : `log_subcmds` seul, I/O logging, `use_pty`, logs compressés, `!log_passwords`. Le résultat a toujours été le même : le bloc libéré n'est jamais réutilisé. Pour un serveur de logs distant, j'ai plutôt vérifié le code du client : il arrondit ses buffers à des puissances de deux (128, 256…), donc ils ne tombent jamais dans la classe de taille de la closure. Le front-end passe surtout son temps à attendre la commande, et rien de ce qu'il alloue entre-temps n'a la bonne taille avec un contenu contrôlé par la commande.
 
 Et comme personne ne réutilise la mémoire, les champs que lit le nettoyage sont ceux que le premier reset a déjà remis à zéro (`NULL`, `-1`). Le second reset ne fait rien, et le second `free()` est attrapé par la glibc. Sous Linux, on obtient un crash propre, pas une corruption contrôlée.
 
@@ -155,15 +157,15 @@ ec->intercept = NULL;
     free(closure);
 ```
 
-Un détail : sa première version comparait les pointeurs juste après le `free()`. Ça marche en pratique, mais en C la valeur d'un pointeur libéré est techniquement indéterminée, donc j'ai proposé de remonter la vérification. Sa réponse : « You never know what a modern C compiler might do ». Bien vu. J'ai retesté la version finale dans mon lab : les deux déclencheurs sortent proprement, et `INTERCEPT` est toujours appliqué, en dso comme en trace.
+Un détail : sa première version comparait les pointeurs juste après le `free()`. Ça marche en pratique, mais en C la valeur d'un pointeur libéré est techniquement indéterminée, donc j'ai proposé de remonter la vérification. Sa réponse : « You never know what a modern C compiler might do ». Bien vu. J'ai retesté son patch, puis le commit final, dans mon lab : les deux déclencheurs sortent proprement, en root comme en `bob`, et `INTERCEPT` est toujours appliqué, en dso comme en trace.
 
 ## Chronologie
 
 - mars 2023 :: c61306e58 ajoute la branche de nettoyage ptrace (sudo 1.9.14)
 - 14 déc. 2026 :: bug trouvé, reproduit sous Linux et dans une VM FreeBSD
 - 14 déc. 2026 :: signalé en privé au mainteneur, par email
-- 15 déc. 2026 :: correctif poussé en amont (508b5673d)
-- 16 déc. 2026 :: version finale retestée de mon côté
+- 16 déc. 2026 :: patch du mainteneur retesté de mon côté, une remarque renvoyée
+- 16 déc. 2026 :: correctif poussé en amont (508b5673d)
 - 17 déc. 2026 :: CVE-2026-155025 attribuée par VulnCheck
 
 Versions touchées : 1.9.14 à 1.9.17p2. L'advisory VulnCheck indique 1.9.9, mais la branche fautive n'est apparue qu'en 1.9.14 : avant, le nettoyage ne connaissait que `accept_closure`. Le correctif sera dans la prochaine version.

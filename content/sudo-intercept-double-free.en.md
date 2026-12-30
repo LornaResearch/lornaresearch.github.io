@@ -17,6 +17,8 @@ Since 1.9.8, two options change that. `log_subcmds` logs every program the comma
 
 ## One closure, two owners
 
+I found it while going through pointer lifetimes in the root front end, looking for objects stored in two places at once: the kind where one side frees the object and the other side never hears about it. The intercept closure turned out to be one of those.
+
 Both back ends keep the state of a conversation in a `struct intercept_closure`: the socket, a read buffer, the command being checked, its arguments and environment. The first one is created by `intercept_setup()`, and the exec code stores it in `ec->intercept`:
 
 *src/exec_pty.c (same thing in exec_nopty.c)*
@@ -113,7 +115,7 @@ On Linux, glibc spots the second `free()` and kills the process. That costs you 
 
 I spent most of my time on this question. For a use-after-free to become something nastier, the freed memory has to be handed out again, between the first free and the cleanup, to an allocation whose content you control. Then the cleanup would free pointers you chose.
 
-The closure is 192 bytes. I watched every allocation in the front end between the two frees, under gdb on Linux and with DTrace on FreeBSD, in every setup I could think of: plain `log_subcmds`, I/O logging, `use_pty`, compressed logs, a remote log server. The result was always the same: the freed chunk is never reused. The front end mostly sits waiting for the command, and nothing it allocates in the meantime is the right size with content the command controls.
+The closure is 192 bytes. I watched every allocation in the front end between the two frees, under gdb on Linux and with DTrace on FreeBSD, in every setup I could think of: plain `log_subcmds`, I/O logging, `use_pty`, compressed logs, `!log_passwords`. The result was always the same: the freed chunk is never reused. For a remote log server, I checked the client code instead: it rounds its buffers up to powers of two (128, 256…), so they never land in the closure's size class. The front end mostly sits waiting for the command, and nothing it allocates in the meantime is the right size with content the command controls.
 
 And since nobody reuses the memory, the fields the cleanup reads are the ones the first reset already cleared (`NULL`, `-1`). The second reset does nothing, and the second `free()` is caught by glibc. On Linux, you get a clean crash, not controlled corruption.
 
@@ -155,15 +157,15 @@ ec->intercept = NULL;
     free(closure);
 ```
 
-One detail: his first version compared the pointers right after the `free()`. It works in practice, but in C the value of a freed pointer is technically indeterminate, so I suggested moving the check up. His answer: "You never know what a modern C compiler might do". Fair enough. I retested the final version in my lab: both triggers exit cleanly, and `INTERCEPT` is still enforced with both dso and trace.
+One detail: his first version compared the pointers right after the `free()`. It works in practice, but in C the value of a freed pointer is technically indeterminate, so I suggested moving the check up. His answer: "You never know what a modern C compiler might do". Fair enough. I retested his patch, then the final commit, in my lab: both triggers exit cleanly, as root and as `bob`, and `INTERCEPT` is still enforced with both dso and trace.
 
 ## Timeline
 
 - Mar 2023 :: c61306e58 adds the ptrace cleanup branch (sudo 1.9.14)
 - Dec 14, 2026 :: bug found, reproduced on Linux and on a FreeBSD VM
 - Dec 14, 2026 :: reported privately to the maintainer, by email
-- Dec 15, 2026 :: fix pushed upstream (508b5673d)
-- Dec 16, 2026 :: final version retested on my side
+- Dec 16, 2026 :: maintainer's patch retested on my side, one nit sent back
+- Dec 16, 2026 :: fix pushed upstream (508b5673d)
 - Dec 17, 2026 :: CVE-2026-155025 assigned by VulnCheck
 
 Affected versions: 1.9.14 to 1.9.17p2. The VulnCheck advisory says 1.9.9, but the faulty branch only showed up in 1.9.14: before that, the cleanup only knew about `accept_closure`. The fix will ship in the next release.
