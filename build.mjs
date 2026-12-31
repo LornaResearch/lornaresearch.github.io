@@ -141,10 +141,13 @@ ${body}
 </div>
 </div>`;
 
+// Small vendor icon in front of a product name; decorative, the name follows it.
+const vendorLogo = (a) => (a.logo ? `<img class="vendor" src="${a.logo}" alt="" width="20" height="20">` : "");
+
 const cveTerm = (items, lang) => term("cat /etc/cves.conf", `<ul>
 ${items.map((p) => {
   const a = p.advisory;
-  return `<li><a href="${pubUrl(p, lang)}"># ${esc(p.cve?.[0] ?? p.slug)}</a> <span class="term-dim">::</span> ${esc(a.product)} <time datetime="${p.date}">${p.date}</time> <span class="sev sev-${a.cvss.severity.toLowerCase()}">${esc(a.cvss.severity.toLowerCase())} · ${a.cvss.score}</span></li>`;
+  return `<li><a href="${pubUrl(p, lang)}"># ${esc(p.cve?.[0] ?? p.slug)}</a> <span class="term-dim">::</span> ${vendorLogo(a)}${esc(a.product)} <time datetime="${p.date}">${p.date}</time> <span class="sev sev-${a.cvss.severity.toLowerCase()}">${esc(a.cvss.severity.toLowerCase())} · ${a.cvss.score}</span></li>`;
 }).join("\n")}
 </ul>`, "term-cves");
 
@@ -223,6 +226,7 @@ async function article(p, lang) {
 <p class="byline">${s.by} <a href="${site.authorUrl}">${site.author}</a>, <time datetime="${p.date}">${date(p.date, lang)}</time> · ${s.categories[p.category]}</p>
 ${related(p, lang, s.advisoryOf)}
 </header>
+${p.cover ? `<img class="cover" src="${p.cover.replace(/\.jpg$/, ".webp")}" alt="" width="1520" height="855" fetchpriority="high">` : ""}
 ${b && b.lang !== lang ? `<p class="note">${s.onlyIn}</p>` : ""}
 ${toc}
 ${b ? `<div class="prose"${b.lang !== lang ? ` lang="${b.lang}"` : ""}>\n${b.html}</div>` : `<p>${esc(pick(p.description, lang))}</p>`}
@@ -246,7 +250,7 @@ ${related(p, lang, s.writeup)}
 </header>
 <p>${esc(pick(p.description, lang))}</p>
 <dl class="advisory">
-${row(f.product, esc(a.product))}
+${row(f.product, `${vendorLogo(a)}${esc(a.product)}`)}
 ${row(f.affected, `<code>${esc(a.affected)}</code>`)}
 ${row(f.weakness, a.cwe.map((c) => `<a href="https://cwe.mitre.org/data/definitions/${c.id.replace("CWE-", "")}.html">${c.id}</a> ${esc(c.name)}`).join("<br>"))}
 ${row(f.cvss, `<span class="sev sev-${a.cvss.severity.toLowerCase()}">${a.cvss.score}</span> ${esc(a.cvss.severity)}`)}

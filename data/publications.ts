@@ -45,7 +45,7 @@ export interface Publication {
   placeholder?: boolean; // marks template content until real research is published
   advisory?: Advisory; // CVE data, for research entries that have one
   related?: string[]; // slugs of linked entries (advisory <-> write-up)
-  cover?: string; // share image for X, LinkedIn, Discord (1200x630), path under static/
+  cover?: string; // share image (1200x630 .jpg) under static/; a .webp of the full picture next to it is shown at the top of the article
 }
 
 export const publications: Publication[] = [
@@ -68,7 +68,7 @@ export const publications: Publication[] = [
       title: "Sudo 1.8.6 through 1.9.17p2 Privilege Escalation via SSSD Defaults Query Failure",
       product: "Sudo (SSSD backend)",
       repo: "sudo-project/sudo",
-      logo: "/images/vendors/sudo.webp",
+      logo: "/images/vendors/sudo-icon.webp",
       affected: "sudo >= 1.8.6, <= 1.9.17p2",
       cwe: [{ id: "CWE-636", name: "Not Failing Securely ('Failing Open')" }],
       cvss: { score: 7.3, severity: "High", vector: "CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N" },
@@ -113,7 +113,7 @@ export const publications: Publication[] = [
       title: "Sudo 1.9.9 through 1.9.17p2 Double Free via DSO-Based Intercept Cleanup",
       product: "Sudo (intercept)",
       repo: "sudo-project/sudo",
-      logo: "/images/vendors/sudo.webp",
+      logo: "/images/vendors/sudo-icon.webp",
       affected: "sudo >= 1.9.9, <= 1.9.17p2",
       cwe: [{ id: "CWE-415", name: "Double Free" }],
       cvss: { score: 7.3, severity: "High", vector: "CVSS:4.0/AV:L/AC:H/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N" },
@@ -155,6 +155,7 @@ export const publications: Publication[] = [
   },
   {
     slug: "sudo-intercept-double-free",
+    cover: "/images/articles/sudo-intercept-double-free/cover.jpg",
     title: {
       en: "CVE-2026-155025: freed twice in sudo's intercept mode",
       fr: "CVE-2026-155025 : une closure libérée deux fois dans le mode intercept de sudo",
@@ -170,6 +171,7 @@ export const publications: Publication[] = [
   },
   {
     slug: "sudo-logsrvd-cve-2026-149763",
+    cover: "/images/articles/sudo-logsrvd-cve-2026-149763/cover.jpg",
     title: {
       en: "CVE-2026-149763: when sudo_logsrvd loses its memory",
       fr: "CVE-2026-149763 : quand sudo_logsrvd perd la mémoire",
@@ -201,7 +203,7 @@ export const publications: Publication[] = [
       title: "Sudo 1.9.8 through 1.9.17p2 NULL Pointer Dereference in sudo_logsrvd via RestartMessage",
       product: "Sudo (sudo_logsrvd)",
       repo: "sudo-project/sudo",
-      logo: "/images/vendors/sudo.webp",
+      logo: "/images/vendors/sudo-icon.webp",
       affected: "sudo >= 1.9.8, <= 1.9.17p2",
       cwe: [{ id: "CWE-476", name: "NULL Pointer Dereference" }],
       cvss: { score: 8.7, severity: "High", vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N" },
@@ -249,7 +251,7 @@ export const publications: Publication[] = [
       title: "Netdata through 2.13.0 Use-After-Free via Data API Cardinality Limit",
       product: "Netdata Agent",
       repo: "netdata/netdata",
-      logo: "/images/vendors/netdata.webp",
+      logo: "/images/vendors/netdata-icon.webp",
       affected: "netdata <= 2.13.0",
       cwe: [{ id: "CWE-416", name: "Use After Free" }],
       cvss: { score: 6.9, severity: "Medium", vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:L/SC:N/SI:N/SA:N" },
