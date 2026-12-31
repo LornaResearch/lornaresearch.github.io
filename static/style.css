@@ -293,5 +293,12 @@ html.theme-light :not(.term li) > .sev-critical { color: #b91c1c; }
 /* vendor icon in front of a product name (home CVE list, CVE pages) */
 img.vendor { display: inline-block; width: 1.15em; height: 1.15em; margin-right: 0.4em; vertical-align: -0.22em; object-fit: contain; }
 
-/* article cover, right under the title */
-img.cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin: 0 0 2rem; }
+/* article cover: a wide banner above the title whose bottom fades into the page, like the home picture */
+img.cover {
+  display: block; width: 100%; height: auto; aspect-ratio: 21 / 9;
+  object-fit: cover; object-position: 50% 40%;
+  margin: 2rem 0 0; border-radius: 8px 8px 0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+img.cover + .post-head { padding-top: 0; margin-top: -1rem; position: relative; }

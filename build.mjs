@@ -2,6 +2,7 @@
 // English lives at /, French at /fr/. Run with `npm run build`.
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { Marked } from "marked";
 import hljs from "highlight.js";
 import { publications } from "./data/publications.ts";
@@ -9,6 +10,8 @@ import { site, t } from "./strings.mjs";
 
 const LANGS = ["en", "fr"];
 const OUT = "dist";
+// Changes whenever style.css changes, so browsers never pair a new page with a cached old stylesheet.
+const cssVersion = createHash("sha256").update(await readFile("static/style.css")).digest("hex").slice(0, 10);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const pick = (v, lang) => (typeof v === "string" ? v : v[lang] ?? v.en ?? v.fr);
@@ -93,7 +96,7 @@ function page({ lang, path, title, description, main, type = "website", image = 
 <meta name="twitter:image" content="${image}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=${cssVersion}">
 <script>/* before first paint, so the page never flashes the wrong palette; dark unless the visitor picked light */
 document.documentElement.className = "theme-" + (localStorage.theme || "dark");
 </script>
@@ -220,13 +223,13 @@ async function article(p, lang) {
     ? `<nav class="toc" aria-label="${s.toc}"><p>${s.toc}</p><ol>\n${b.toc.map((h) => `<li><a href="#${h.id}">${h.html}</a></li>`).join("\n")}\n</ol></nav>`
     : "";
   const main = `<article class="post">
+${p.cover ? `<img class="cover" src="${p.cover.replace(/\.jpg$/, ".webp")}" alt="" width="736" height="315" fetchpriority="high">` : ""}
 <header class="post-head">
 <p class="eyebrow">${s.categories[p.category]}</p>
 <h1>${esc(pick(p.title, lang))}</h1>
 <p class="byline">${s.by} <a href="${site.authorUrl}">${site.author}</a>, <time datetime="${p.date}">${date(p.date, lang)}</time> · ${s.categories[p.category]}</p>
 ${related(p, lang, s.advisoryOf)}
 </header>
-${p.cover ? `<img class="cover" src="${p.cover.replace(/\.jpg$/, ".webp")}" alt="" width="1520" height="855" fetchpriority="high">` : ""}
 ${b && b.lang !== lang ? `<p class="note">${s.onlyIn}</p>` : ""}
 ${toc}
 ${b ? `<div class="prose"${b.lang !== lang ? ` lang="${b.lang}"` : ""}>\n${b.html}</div>` : `<p>${esc(pick(p.description, lang))}</p>`}
